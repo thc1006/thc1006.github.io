@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C:\Users\USER\Desktop\Orbit-Rank\set.script - General Mission Analysis Tool (GMAT)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ==========================================================================
+       Classic Windows 10 + wxWidgets / Aero-Basic GMAT R2026a Exact Styling
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-font-smoothing: none;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 11px;
+      background-color: #808080;
+      color: #000000;
+    }
+
+    /* Custom Classic Windows Scrollbars */
+    ::-webkit-scrollbar {
+      width: 15px;
+      height: 15px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f0f0f0;
+      border-left: 1px solid #d9d9d9;
+      border-top: 1px solid #d9d9d9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cdcdcd;
+      border: 2px solid #f0f0f0;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a6a6a6;
+    }
+    ::-webkit-scrollbar-corner {
+      background: #f0f0f0;
+    }
+
+    /* Top OS Window Title Bar */
+    .os-titlebar {
+      height: 28px;
+      background: #ffffff;
+      border-bottom: 1px solid #d4d4d4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 6px;
+      font-size: 11.5px;
+      color: #111111;
+    }
+
+    .os-win-btn {
+      width: 44px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #222;
+      cursor: pointer;
+    }
+    .os-win-btn:hover {
+      background: #e5e5e5;
+    }
+    .os-win-btn.close:hover {
+      background: #e81123;
+      color: #ffffff;
+    }
+
+    /* Menu Bar */
+    .gmat-menubar {
+      height: 21px;
+      background: #f5f6f7;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-size: 11.5px;
+      position: relative;
+      z-index: 9000;
+    }
+    .menu-item {
+      padding: 1px 7px;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid transparent;
+    }
+    .menu-item:hover, .menu-item.active {
+      background: #e5f3ff;
+      border-color: #cce8ff;
+    }
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 190px;
+      background: #f2f2f2;
+      border: 1px solid #999999;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.25);
+      padding: 2px;
+      z-index: 9999;
+    }
+    .menu-item.active .menu-dropdown {
+      display: block;
+    }
+    .menu-dropdown-row {
+      padding: 4px 22px 4px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+    .menu-dropdown-row:hover {
+      background: #91c9f7;
+    }
+    .menu-sep {
+      height: 1px;
+      background: #d7d7d7;
+      margin: 3px 2px;
+    }
+
+    /* Main Toolbar */
+    .gmat-toolbar {
+      height: 27px;
+      background: #f0f0f0;
+      border-bottom: 1px solid #a0a0a0;
+      box-shadow: inset 0 1px 0 #ffffff;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      gap: 2px;
+    }
+    .tb-btn {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      cursor: pointer;
+      background: transparent;
+      padding: 0;
+    }
+    .tb-btn:hover {
+      background: #e0eef9;
+      border-color: #7eb4ea;
+    }
+    .tb-btn:active {
+      background: #cce4f7;
+      border-color: #569de5;
+    }
+    .tb-sep {
+      width: 1px;
+      height: 18px;
+      background: #bdbdbd;
+      border-right: 1px solid #ffffff;
+      margin: 0 3px;
+    }
+    /* Animation Bevel Buttons in Toolbar */
+    .anim-bevel-btn {
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(180deg, #f9f9f9 0%, #dcdcdc 100%);
+      border: 1px solid #707070;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+    .anim-bevel-btn:hover {
+      background: linear-gradient(180deg, #e8f4fc 0%, #c4e0f4 100%);
+      border-color: #3c7fb1;
+    }
+    .anim-bevel-btn:active {
+      background: #c4e0f4;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .sync-badge {
+      background: #2e8540;
+      color: #7fff7f;
+      font-weight: 600;
+      padding: 1px 6px;
+      font-size: 11px;
+      border: 1px solid #1e5c2b;
+      margin-left: 3px;
+      letter-spacing: 0.1px;
+    }
+
+    /* Left Docked Sidebar */
+    .gmat-sidebar {
+      width: 146px;
+      min-width: 146px;
+      background: #f0f0f0;
+      border-right: 2px solid #a0a0a0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 2px 2px 2px 2px;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      align-items: flex-end;
+      height: 21px;
+      padding-left: 1px;
+      border-bottom: 1px solid #8c8c8c;
+      background: #f0f0f0;
+    }
+    .sidebar-tab {
+      padding: 1px 5px 2px 5px;
+      font-size: 11px;
+      background: linear-gradient(180deg, #f4f4f4 0%, #e2e2e2 100%);
+      border: 1px solid #8c8c8c;
+      border-bottom: none;
+      margin-right: 1px;
+      cursor: pointer;
+      color: #111;
+      position: relative;
+      top: 0;
+    }
+    .sidebar-tab.active {
+      background: #ffffff;
+      padding-top: 2px;
+      padding-bottom: 3px;
+      margin-bottom: -1px;
+      z-index: 2;
+      font-weight: 400;
+    }
+
+    .tree-container {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #8c8c8c;
+      border-top: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 3px 2px;
+      position: relative;
+      display: flex;
+    }
+
+    .tree-list {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Classic Windows Dotted Tree Lines */
+    .tree-node-row {
+      display: flex;
+      align-items: center;
+      height: 17px;
+      padding-left: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 11px;
+      color: #000;
+    }
+    .tree-node-row:hover {
+      background: #e5f3ff;
+    }
+    .tree-node-row.selected {
+      background: #cce8ff;
+      outline: 1px dotted #99d1ff;
+    }
+    .tree-children {
+      margin-left: 8px;
+      padding-left: 7px;
+      border-left: 1px dotted #808080;
+    }
+    .tree-pm-box {
+      width: 9px;
+      height: 9px;
+      border: 1px solid #787878;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      line-height: 7px;
+      color: #000;
+      margin-right: 4px;
+      flex-shrink: 0;
+      font-family: monospace;
+    }
+
+    /* Mission Sequence Right Vertical Filter Strip (Exact match to Screenshot 1) */
+    .mission-filter-strip {
+      width: 19px;
+      background: #f0f0f0;
+      border-left: 1px solid #d0d0d0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 2px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .mission-mini-tool {
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .mission-mini-tool:hover {
+      background: #dcebfc;
+      border-color: #7eb4ea;
+    }
+
+    /* Central MDI Workspace */
+    .mdi-workspace {
+      flex: 1;
+      background: #808080;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.35);
+    }
+
+    /* Classic Aero-Basic / Win7-10 Child Window Frame (#c4d9ef blueish frame) */
+    .mdi-window {
+      position: absolute;
+      background: #c9ddec;
+      border: 1px solid #485b6b;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.38), inset 0 1px 0 #e6f0f8;
+      border-radius: 3px 3px 0 0;
+      padding: 0 4px 4px 4px;
+      display: flex;
+      flex-direction: column;
+    }
+    .mdi-window.active-win {
+      background: #b9d1ea;
+      border-color: #2b4560;
+      box-shadow: 0 5px 16px rgba(0,0,0,0.48), inset 0 1px 0 #dcebfa;
+    }
+    .mdi-window.dialog-win {
+      background: #d4e4f2;
+    }
+
+    .mdi-titlebar {
+      height: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 0 4px;
+      cursor: move;
+      font-size: 11px;
+      color: #1e2a38;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    }
+    .mdi-title-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      padding-right: 6px;
+    }
+
+    /* Aero-Basic Window Control Buttons Group */
+    .mdi-ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      border: 1px solid #596c7d;
+      border-radius: 2px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #e8f1f8 0%, #bfd3e6 100%);
+      height: 16px;
+    }
+    .mdi-ctrl-btn {
+      width: 23px;
+      height: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid #6b7f91;
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: bold;
+      color: #1f2e3d;
+      background: linear-gradient(180deg, #eef5fb 0%, #c5d8ea 50%, #b5cbe0 100%);
+    }
+    .mdi-ctrl-btn:last-child {
+      border-right: none;
+    }
+    .mdi-ctrl-btn:hover {
+      background: linear-gradient(180deg, #fff 0%, #d4e8fa 100%);
+    }
+    .mdi-ctrl-btn.close-red {
+      width: 28px;
+      background: linear-gradient(180deg, #f3a199 0%, #d95246 50%, #c13225 100%);
+      color: #ffffff;
+      text-shadow: 0 -1px 0 rgba(0,0,0,0.4);
+    }
+    .mdi-ctrl-btn.close-red:hover {
+      background: linear-gradient(180deg, #ffb8b0 0%, #e85a4d 50%, #d42b1d 100%);
+    }
+    .mdi-ctrl-btn.close-neutral {
+      width: 26px;
+    }
+    .mdi-ctrl-btn.close-neutral:hover {
+      background: linear-gradient(180deg, #f3a199 0%, #d95246 50%, #c13225 100%);
+      color: #fff;
+    }
+
+    .mdi-body {
+      flex: 1;
+      background: #f0f0f0;
+      border: 1px solid #6c7e90;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Classic Windows Fieldset / GroupBox */
+    .win-fieldset {
+      border: 1px solid #d0d0d0;
+      box-shadow: inset 0 1px 0 #fff;
+      padding: 6px 8px 8px 8px;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .win-fieldset legend {
+      font-size: 11px;
+      color: #111;
+      padding: 0 4px;
+      margin-left: 4px;
+    }
+
+    /* Classic Inputs, Selects, Buttons */
+    .win-input {
+      height: 20px;
+      border: 1px solid #7a7a7a;
+      background: #ffffff;
+      padding: 1px 4px;
+      font-size: 11px;
+      color: #000;
+      outline: none;
+    }
+    .win-input:focus {
+      border-color: #0078d7;
+    }
+    .win-input:disabled {
+      background: #f0f0f0;
+      color: #888888;
+      border-color: #cccccc;
+    }
+
+    .win-select {
+      height: 21px;
+      border: 1px solid #7a7a7a;
+      background: #ffffff;
+      padding: 0 3px;
+      font-size: 11px;
+      color: #000;
+      outline: none;
+    }
+    .win-select:disabled {
+      background: #eaeaea;
+      color: #777;
+      border-color: #bcbcbc;
+    }
+
+    .win-btn {
+      min-width: 66px;
+      height: 22px;
+      padding: 0 10px;
+      font-size: 11px;
+      color: #000;
+      background: linear-gradient(180deg, #f2f2f2 0%, #e5e5e5 50%, #dddddd 100%);
+      border: 1px solid #707070;
+      border-radius: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .win-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #eaf6fd 0%, #d9f0fc 50%, #bee6fd 100%);
+      border-color: #3c7fb1;
+    }
+    .win-btn:active:not(:disabled) {
+      background: #c4e5f6;
+    }
+    .win-btn:disabled {
+      background: #efefef;
+      border-color: #bdbdbd;
+      color: #8d8d8d;
+      cursor: default;
+    }
+    .win-btn.default-focus {
+      border: 1px solid #0078d7;
+      box-shadow: inset 0 0 0 1px #7eb4ea;
+    }
+
+    .win-icon-btn {
+      width: 21px;
+      height: 21px;
+      background: linear-gradient(180deg, #f5f5f5 0%, #e1e1e1 100%);
+      border: 1px solid #999;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .win-icon-btn:hover {
+      border-color: #3c7fb1;
+      background: #e5f3ff;
+    }
+
+    /* Classic Dialog Grid Table (Propagate1) */
+    .gmat-grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid #a0a0a0;
+      font-size: 11px;
+    }
+    .gmat-grid-table th {
+      background: linear-gradient(180deg, #f9f9f9 0%, #e9e9e9 100%);
+      border: 1px solid #c0c0c0;
+      font-weight: 700;
+      text-align: center;
+      height: 22px;
+      color: #000;
+    }
+    .gmat-grid-table td {
+      border: 1px solid #d0d0d0;
+      height: 19px;
+      padding: 0 4px;
+      color: #000;
+    }
+    .ellipsis-cell-btn {
+      width: 16px;
+      height: 17px;
+      background: linear-gradient(180deg, #f2f2f2 0%, #d8d8d8 100%);
+      border: 1px solid #888;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .ellipsis-cell-btn:hover {
+      background: #dceefc;
+      border-color: #3c7fb1;
+    }
+
+    /* ReportFile1 Monospace Text Area */
+    .report-text-area {
+      font-family: "MingLiU", "PMingLiU", "Consolas", "Courier New", monospace;
+      font-size: 11.5px;
+      line-height: 13.5px;
+      background: #ffffff;
+      color: #000000;
+      padding: 2px 4px;
+      overflow: scroll;
+      flex: 1;
+      white-space: pre;
+      user-select: text;
+    }
+
+    /* Bottom Console Area */
+    .gmat-bottom-console {
+      height: 82px;
+      min-height: 82px;
+      background: #ffffff;
+      border-top: 3px solid #d8d8d8;
+      box-shadow: inset 0 1px 0 #888;
+      display: flex;
+      flex-direction: column;
+    }
+    .console-scroll {
+      flex: 1;
+      overflow-y: scroll;
+      padding: 3px 4px;
+      font-family: "MingLiU", "Consolas", "Courier New", monospace;
+      font-size: 11.5px;
+      line-height: 15px;
+      color: #000;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    /* Top Preset State Switcher Pill Bar (Integrated cleanly inside Titlebar) */
+    .preset-pill {
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 3px;
+      border: 1px solid #b5c7d9;
+      background: #f0f6fc;
+      color: #0f3c68;
+      cursor: pointer;
+      transition: all 0.12s;
+      font-weight: 600;
+    }
+    .preset-pill:hover {
+      background: #d8eafd;
+      border-color: #5b9bd5;
+    }
+    .preset-pill.active {
+      background: #0066b8;
+      color: #ffffff;
+      border-color: #004c8a;
+    }
+    .analysis-pill {
+      padding: 2px 9px;
+      font-size: 11px;
+      border-radius: 3px;
+      border: 1px solid #8a4b08;
+      background: #fff3cd;
+      color: #663c00;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .analysis-pill:hover {
+      background: #ffe69c;
+    }
+  </style>
+</head>
+<body class="flex flex-col w-screen h-screen overflow-hidden select-none">
+
+  <!-- ========================================================================
+       ROW 1: WINDOWS 10/11 OS TITLE BAR + QUICK SCREENSHOT STATE SWITCHER
+       ======================================================================== -->
+  <header class="os-titlebar shrink-0">
+    <div class="flex items-center gap-1.5 overflow-hidden">
+      <!-- GMAT Mini Globe Icon -->
+      <svg width="15" height="15" viewBox="0 0 16 16" class="shrink-0">
+        <defs>
+          <radialGradient id="gmatGlobe" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#6ec6ff"/>
+            <stop offset="60%" stop-color="#1976d2"/>
+            <stop offset="100%" stop-color="#0d47a1"/>
+          </radialGradient>
+        </defs>
+        <circle cx="8" cy="8" r="6.5" fill="url(#gmatGlobe)" stroke="#093170" stroke-width="0.8"/>
+        <ellipse cx="8" cy="8" rx="7.5" ry="2.6" fill="none" stroke="#ff9800" stroke-width="1.2" transform="rotate(-24 8 8)"/>
+      </svg>
+      <span id="osTitleText" class="truncate">
+        C:\Users\USER\Desktop\Orbit-Rank\set.script - General Mission Analysis Tool (GMAT)
+      </span>
+    </div>
+
+    <!-- Interactive Screenshot Layout Switcher & Deep Line-by-Line Analysis Button -->
+    <div class="flex items-center gap-1.5 mx-2 shrink-0">
+      <span class="text-[10.5px] text-gray-500 hidden xl:inline">快速切換還原狀態：</span>
+      <button id="btnState1" onclick="applyScreenshotState(1)" class="preset-pill active" title="還原第1張圖片：Mission 分頁 + Propagate1 / Maneuver1 / ImpulsiveBurn1 視窗">
+        📸 截圖1：Mission 任務設定視窗
+      </button>
+      <button id="btnState2" onclick="applyScreenshotState(2)" class="preset-pill" title="還原第2張圖片：Output 分頁 + ReportFile1 + DefaultOrbitView + DefaultGroundTrackPlot">
+        📸 截圖2：Output 報表與軌道視圖
+      </button>
+      <button id="btnState3" onclick="applyScreenshotState(3)" class="preset-pill" title="還原第3張圖片：Resources 分頁 + DefaultOrbitView 最大化全螢幕">
+        📸 截圖3：Resources 全螢幕軌道視圖
+      </button>
+      <button onclick="toggleAnalysisModal(true)" class="analysis-pill" title="開啟三張 GMAT 截圖的逐行深度解析報告">
+        📖 逐行深度解析報告
+      </button>
+    </div>
+
+    <!-- OS Window Controls -->
+    <div class="flex items-center shrink-0">
+      <div class="os-win-btn" title="Minimize" onclick="logConsole('System window minimize clicked.')">&#8212;</div>
+      <div class="os-win-btn" title="Maximize" onclick="toggleFullscreenApp()">&#9633;</div>
+      <div class="os-win-btn close" title="Close" onclick="logConsole('GMAT session protected in web replica.')">&#10005;</div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       ROW 2: CLASSIC MENU BAR (File | Edit | Window | Help)
+       ======================================================================== -->
+  <nav class="gmat-menubar shrink-0" id="mainMenuBar">
+    <div class="flex items-center">
+      <!-- FILE MENU -->
+      <div class="menu-item" onclick="toggleTopMenu(event, this)">
+        File
+        <div class="menu-dropdown">
+          <div class="menu-dropdown-row" onclick="openWindow('winScript')"><span>New Script</span><span class="text-gray-500">Ctrl+N</span></div>
+          <div class="menu-dropdown-row" onclick="openWindow('winScript')"><span>Open Script...</span><span class="text-gray-500">Ctrl+O</span></div>
+          <div class="menu-sep"></div>
+          <div class="menu-dropdown-row" onclick="saveMissionState()"><span>Save</span><span class="text-gray-500">Ctrl+S</span></div>
+          <div class="menu-dropdown-row" onclick="saveMissionState()"><span>Save As...</span><span></span></div>
+          <div class="menu-sep"></div>
+          <div class="menu-dropdown-row" onclick="applyScreenshotState(1)"><span>Reload set.script</span><span></span></div>
+        </div>
+      </div>
+
+      <!-- EDIT MENU -->
+      <div class="menu-item" onclick="toggleTopMenu(event, this)">
+        Edit
+        <div class="menu-dropdown">
+          <div class="menu-dropdown-row" onclick="openWindow('winPropagate1')"><span>Edit Propagate1...</span><span></span></div>
+          <div class="menu-dropdown-row" onclick="openWindow('winManeuver1')"><span>Edit Maneuver1...</span><span></span></div>
+          <div class="menu-dropdown-row" onclick="openWindow('winImpulsiveBurn1')"><span>Edit ImpulsiveBurn1...</span><span></span></div>
+          <div class="menu-sep"></div>
+          <div class="menu-dropdown-row" onclick="copyReportToClipboard()"><span>Copy ReportFile1 Data</span><span class="text-gray-500">Ctrl+C</span></div>
+        </div>
+      </div>
+
+      <!-- WINDOW MENU -->
+      <div class="menu-item" onclick="toggleTopMenu(event, this)">
+        Window
+        <div class="menu-dropdown">
+          <div class="menu-dropdown-row" onclick="applyScreenshotState(1)"><span>Layout 1: Mission Sequence Dialogs</span><span>F1</span></div>
+          <div class="menu-dropdown-row" onclick="applyScreenshotState(2)"><span>Layout 2: Output Report &amp; Plots</span><span>F2</span></div>
+          <div class="menu-dropdown-row" onclick="applyScreenshotState(3)"><span>Layout 3: Maximized DefaultOrbitView</span><span>F3</span></div>
+          <div class="menu-sep"></div>
+          <div class="menu-dropdown-row" onclick="openAllWindows()"><span>Show All Windows &amp; Dialogs</span><span></span></div>
+          <div class="menu-dropdown-row" onclick="closeAllDialogs()"><span>Close Floating Dialogs</span><span></span></div>
+        </div>
+      </div>
+
+      <!-- HELP MENU -->
+      <div class="menu-item" onclick="toggleTopMenu(event, this)">
+        Help
+        <div class="menu-dropdown">
+          <div class="menu-dropdown-row" onclick="toggleAnalysisModal(true)"><span>Line-by-Line Screenshot Analysis...</span><span></span></div>
+          <div class="menu-dropdown-row" onclick="showAboutDialog()"><span>About GMAT R2026a</span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right MDI Child Controls when Maximized (Visible in Screenshot 3) -->
+    <div id="maximizedMdiBarBtns" class="hidden items-center gap-0.5 pr-1">
+      <button onclick="restoreMaximizedOrbitView()" class="w-4 h-4 bg-[#e4e4e4] border border-gray-400 text-[9px] flex items-center justify-center hover:bg-blue-100" title="Minimize MDI Child">_</button>
+      <button onclick="restoreMaximizedOrbitView()" class="w-4 h-4 bg-[#e4e4e4] border border-gray-400 text-[9px] flex items-center justify-center hover:bg-blue-100" title="Restore MDI Child">&#10064;</button>
+      <button onclick="restoreMaximizedOrbitView()" class="w-4 h-4 bg-[#e4e4e4] border border-gray-400 text-[9px] flex items-center justify-center hover:bg-red-500 hover:text-white" title="Close MDI Child">&#10005;</button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       ROW 3: GMAT MAIN ICON TOOLBAR (Exact 21 Controls + Sync Badge)
+       ======================================================================== -->
+  <div class="gmat-toolbar shrink-0">
+    <!-- New -->
+    <button class="tb-btn" title="New Mission (Ctrl+N)" onclick="openWindow('winScript')">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <path d="M3 1h7l3 3v11H3V1z" fill="#ffffff" stroke="#5a6a7a" stroke-width="1.1"/>
+        <path d="M10 1v3h3" fill="none" stroke="#5a6a7a" stroke-width="1"/>
+      </svg>
+    </button>
+    <!-- Open -->
+    <button class="tb-btn" title="Open Script (Ctrl+O)" onclick="openWindow('winScript')">
+      <svg width="15" height="14" viewBox="0 0 16 16">
+        <path d="M1 3h5l1.5 2H14v8H1V3z" fill="#f7c643" stroke="#9e7312" stroke-width="1"/>
+        <path d="M1 7h14l-1.5 6H1z" fill="#ffe07d" stroke="#9e7312" stroke-width="1"/>
+      </svg>
+    </button>
+    <!-- Save -->
+    <button class="tb-btn" title="Save Mission (Ctrl+S)" onclick="saveMissionState()">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <rect x="2" y="2" width="12" height="12" rx="1" fill="#2c6eb5" stroke="#184678" stroke-width="1"/>
+        <rect x="4" y="2" width="7" height="5" fill="#e8eef5"/>
+        <rect x="4" y="9" width="8" height="5" fill="#d0dae5"/>
+      </svg>
+    </button>
+    <!-- Copy -->
+    <button class="tb-btn" title="Copy" onclick="copyReportToClipboard()">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <rect x="2" y="2" width="8" height="10" fill="#fff" stroke="#666" stroke-width="1"/>
+        <rect x="5" y="4" width="8" height="10" fill="#fff" stroke="#336699" stroke-width="1"/>
+      </svg>
+    </button>
+    <!-- Cut -->
+    <button class="tb-btn" title="Cut" onclick="logConsole('Edit: Cut buffer updated.')">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <circle cx="5" cy="12" r="2.2" fill="none" stroke="#2c5d9e" stroke-width="1.3"/>
+        <circle cx="11" cy="12" r="2.2" fill="none" stroke="#2c5d9e" stroke-width="1.3"/>
+        <path d="M6.5 10.5L12 2M9.5 10.5L4 2" stroke="#777" stroke-width="1.3"/>
+      </svg>
+    </button>
+    <!-- Paste -->
+    <button class="tb-btn" title="Paste" onclick="logConsole('Edit: Paste executed.')">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <rect x="2" y="3" width="9" height="11" rx="1" fill="#d6a55c" stroke="#7d5923" stroke-width="1"/>
+        <rect x="5" y="1.5" width="4" height="2" fill="#888"/>
+        <rect x="6" y="5" width="8" height="9" fill="#fff" stroke="#555" stroke-width="1"/>
+      </svg>
+    </button>
+    <!-- Print/Preview -->
+    <button class="tb-btn" title="Print / Inspect Report" onclick="openWindow('winReport')">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <rect x="3" y="2" width="10" height="12" fill="#fff" stroke="#666" stroke-width="1"/>
+        <line x1="5" y1="5" x2="11" y2="5" stroke="#4a90e2" stroke-width="1.2"/>
+        <line x1="5" y1="8" x2="11" y2="8" stroke="#888" stroke-width="1"/>
+        <line x1="5" y1="11" x2="9" y2="11" stroke="#888" stroke-width="1"/>
+      </svg>
+    </button>
+
+    <div class="tb-sep"></div>
+
+    <!-- RUN MISSION (F5) -->
+    <button class="tb-btn" title="Run Mission (F5)" onclick="runMissionSimulation()">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <polygon points="3,2 14,8 3,14" fill="#103f7a" stroke="#08254a" stroke-width="0.8"/>
+      </svg>
+    </button>
+    <!-- PAUSE MISSION -->
+    <button class="tb-btn" title="Pause Mission" onclick="toggleOrbitAnimation(false)">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <rect x="3" y="2.5" width="3.5" height="11" fill="#2862a8"/>
+        <rect x="9.5" y="2.5" width="3.5" height="11" fill="#2862a8"/>
+      </svg>
+    </button>
+    <!-- STOP MISSION -->
+    <button class="tb-btn" title="Stop Mission" onclick="stopOrbitAnimation()">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <rect x="3" y="3" width="10" height="10" fill="#103f7a"/>
+      </svg>
+    </button>
+    <!-- CLOSE ALL WINDOWS -->
+    <button class="tb-btn" title="Close All Floating Dialogs" onclick="closeAllDialogs()">
+      <svg width="15" height="14" viewBox="0 0 16 16">
+        <rect x="1" y="2" width="9" height="8" fill="#fff" stroke="#4a76a8" stroke-width="1"/>
+        <rect x="5" y="5" width="9" height="8" fill="#fff" stroke="#4a76a8" stroke-width="1"/>
+        <rect x="10" y="5" width="4" height="3.5" fill="#d94336"/>
+      </svg>
+    </button>
+    <!-- CLOSE CURRENT WINDOW -->
+    <button class="tb-btn" title="Restore All Output Windows" onclick="openAllWindows()">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <rect x="2" y="3" width="12" height="10" fill="#fff" stroke="#4a76a8" stroke-width="1"/>
+        <rect x="2" y="3" width="12" height="3" fill="#4a76a8"/>
+        <rect x="10" y="3" width="4" height="3" fill="#d94336"/>
+      </svg>
+    </button>
+
+    <div class="tb-sep"></div>
+
+    <!-- SCREENSHOT -->
+    <button class="tb-btn" title="Save Screenshot" onclick="logConsole('Screenshot captured to output directory.')">
+      <svg width="15" height="14" viewBox="0 0 16 16">
+        <rect x="1.5" y="4" width="13" height="9" rx="1" fill="#d8dfe8" stroke="#4a5b6e" stroke-width="1"/>
+        <circle cx="8" cy="8.5" r="2.8" fill="#3a75b5" stroke="#fff" stroke-width="1"/>
+        <rect x="10" y="2.5" width="3" height="1.5" fill="#d94336"/>
+      </svg>
+    </button>
+    <!-- INFO / WEB -->
+    <button class="tb-btn" title="About GMAT R2026a" onclick="showAboutDialog()">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="6.2" fill="#1e6bd6" stroke="#0d47a1" stroke-width="1"/>
+        <text x="8" y="11.5" text-anchor="middle" fill="#fff" font-weight="bold" font-family="serif" font-size="10">i</text>
+      </svg>
+    </button>
+    <!-- HELP -->
+    <button class="tb-btn" title="Open Line-by-Line Analysis" onclick="toggleAnalysisModal(true)">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="6.2" fill="#1e6bd6" stroke="#0d47a1" stroke-width="1"/>
+        <text x="8" y="11.5" text-anchor="middle" fill="#fff" font-weight="bold" font-family="sans-serif" font-size="10">?</text>
+      </svg>
+    </button>
+
+    <div class="tb-sep"></div>
+
+    <!-- ANIMATION CONTROLS -->
+    <span class="text-[11px] text-[#111] mx-1">Animation</span>
+    <button class="anim-bevel-btn" title="Start Orbit Animation" onclick="toggleOrbitAnimation(true)">
+      <svg width="10" height="10" viewBox="0 0 12 12">
+        <polygon points="3,2 10,6 3,10" fill="#333"/>
+      </svg>
+    </button>
+    <button class="anim-bevel-btn" title="Stop Orbit Animation" onclick="stopOrbitAnimation()">
+      <svg width="10" height="10" viewBox="0 0 12 12">
+        <rect x="2.5" y="2.5" width="7" height="7" fill="#444"/>
+      </svg>
+    </button>
+    <button class="anim-bevel-btn" title="Faster Animation (x2)" onclick="changeAnimSpeed(2)">
+      <svg width="11" height="10" viewBox="0 0 14 12">
+        <polygon points="2,2 7,6 2,10" fill="#333"/>
+        <polygon points="7,2 12,6 7,10" fill="#333"/>
+      </svg>
+    </button>
+    <button class="anim-bevel-btn" title="Slower Animation (/2)" onclick="changeAnimSpeed(0.5)">
+      <svg width="11" height="10" viewBox="0 0 14 12">
+        <polygon points="7,2 2,6 7,10" fill="#333"/>
+        <polygon points="12,2 7,6 12,10" fill="#333"/>
+      </svg>
+    </button>
+
+    <!-- GUI/SCRIPT SYNC STATUS -->
+    <span class="text-[11px] text-[#111] ml-1.5">GUI/Script Sync Status:</span>
+    <span id="syncStatusBadge" class="sync-badge">Synchronized</span>
+  </div>
+
+  <!-- ========================================================================
+       ROW 4: MAIN WORK AREA (LEFT TREE SIDEBAR + RIGHT MDI WORKSPACE)
+       ======================================================================== -->
+  <div class="flex flex-1 min-h-0 w-full overflow-hidden">
+
+    <!-- LEFT SIDEBAR (Resources | Mission | Output Tabs) -->
+    <aside class="gmat-sidebar shrink-0">
+      <!-- 3 Top Tabs -->
+      <div class="sidebar-tabs">
+        <div id="tabBtnResources" class="sidebar-tab" onclick="switchSidebarTab('Resources')">Resources</div>
+        <div id="tabBtnMission" class="sidebar-tab active" onclick="switchSidebarTab('Mission')">Mission</div>
+        <div id="tabBtnOutput" class="sidebar-tab" onclick="switchSidebarTab('Output')">Output</div>
+      </div>
+
+      <!-- Tree Content Area -->
+      <div class="tree-container">
+        <!-- TREE 1: RESOURCES (Exact match to Screenshot 3) -->
+        <div id="treeResources" class="tree-list hidden">
+          <!-- Spacecraft -->
+          <div class="tree-node-row" onclick="toggleTreeBranch('branchSpacecraft', 'pmSpacecraft')">
+            <span id="pmSpacecraft" class="tree-pm-box">-</span>
+            <span class="mr-1" id="iconFolderSC"></span>
+            <span>Spacecraft</span>
+          </div>
+          <div id="branchSpacecraft" class="tree-children">
+            <div class="tree-node-row" onclick="selectTreeNode(this); openSpacecraftDialog('Human')">
+              <span class="mr-1" id="iconSat1"></span><span>Human</span>
+            </div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openSpacecraftDialog('Alien')">
+              <span class="mr-1" id="iconSat2"></span><span>Alien</span>
+            </div>
+          </div>
+
+          <!-- Formations -->
+          <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Resource group: Formations (empty)')">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Formations</span>
+          </div>
+          <!-- Ground Station -->
+          <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Resource group: Ground Station (empty)')">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Ground Station</span>
+          </div>
+          <!-- Hardware -->
+          <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Resource group: Hardware (empty)')">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Hardware</span>
+          </div>
+
+          <!-- Burns -->
+          <div class="tree-node-row" onclick="toggleTreeBranch('branchBurns', 'pmBurns')">
+            <span id="pmBurns" class="tree-pm-box">-</span>
+            <span class="mr-1 folder-icon-slot"></span><span>Burns</span>
+          </div>
+          <div id="branchBurns" class="tree-children">
+            <div class="tree-node-row" onclick="selectTreeNode(this); openBurnDialog(1)"><span class="mr-1 burn-icon-slot"></span><span>ImpulsiveBurn1</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openBurnDialog(2)"><span class="mr-1 burn-icon-slot"></span><span>ImpulsiveBurn2</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openBurnDialog(3)"><span class="mr-1 burn-icon-slot"></span><span>ImpulsiveBurn3</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openBurnDialog(4)"><span class="mr-1 burn-icon-slot"></span><span>ImpulsiveBurn4</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openBurnDialog(5)"><span class="mr-1 burn-icon-slot"></span><span>ImpulsiveBurn5</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openBurnDialog(6)"><span class="mr-1 burn-icon-slot"></span><span>ImpulsiveBurn6</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openBurnDialog(7)"><span class="mr-1 burn-icon-slot"></span><span>ImpulsiveBurn7</span></div>
+          </div>
+
+          <!-- Propagators -->
+          <div class="tree-node-row" onclick="toggleTreeBranch('branchProps', 'pmProps')">
+            <span id="pmProps" class="tree-pm-box">-</span>
+            <span class="mr-1 folder-icon-slot"></span><span>Propagators</span>
+          </div>
+          <div id="branchProps" class="tree-children">
+            <div class="tree-node-row" onclick="selectTreeNode(this); openWindow('winPropagate1')">
+              <span class="mr-1 prop-icon-slot"></span><span>DefaultProp</span>
+            </div>
+          </div>
+
+          <!-- SolarSystem -->
+          <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('SolarSystem: Earth/Sun/Luna ephemeris DE405 active.')">
+            <span class="tree-pm-box">+</span><span class="mr-1 folder-icon-slot"></span><span>SolarSystem</span>
+          </div>
+          <!-- Solvers -->
+          <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Solvers: DifferentialCorrector available.')">
+            <span class="tree-pm-box">+</span><span class="mr-1 folder-icon-slot"></span><span>Solvers</span>
+          </div>
+
+          <!-- Output -->
+          <div class="tree-node-row" onclick="toggleTreeBranch('branchResOutput', 'pmResOutput')">
+            <span id="pmResOutput" class="tree-pm-box">-</span>
+            <span class="mr-1 folder-icon-slot"></span><span>Output</span>
+          </div>
+          <div id="branchResOutput" class="tree-children">
+            <div class="tree-node-row" onclick="selectTreeNode(this); openWindow('winOrbitView')">
+              <span class="mr-1 globe-icon-slot"></span><span>DefaultOrbitView</span>
+            </div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openWindow('winGroundTrack')">
+              <span class="mr-1 map-icon-slot"></span><span>DefaultGroundTrackPlot</span>
+            </div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openWindow('winReport')">
+              <span class="mr-1 report-icon-slot"></span><span>ReportFile1</span>
+            </div>
+          </div>
+
+          <!-- Interfaces -->
+          <div class="tree-node-row" onclick="selectTreeNode(this)">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Interfaces</span>
+          </div>
+
+          <!-- Scripts -->
+          <div class="tree-node-row" onclick="toggleTreeBranch('branchScripts', 'pmScripts')">
+            <span id="pmScripts" class="tree-pm-box">-</span>
+            <span class="mr-1 folder-icon-slot"></span><span>Scripts</span>
+          </div>
+          <div id="branchScripts" class="tree-children">
+            <div class="tree-node-row" onclick="selectTreeNode(this); openWindow('winScript')">
+              <span class="mr-1 script-icon-slot"></span><span>set.script</span>
+            </div>
+          </div>
+
+          <!-- Variables/Arrays/Strings -->
+          <div class="tree-node-row" onclick="selectTreeNode(this)">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Variables/Arrays/Strings</span>
+          </div>
+
+          <!-- Coordinate Systems -->
+          <div class="tree-node-row" onclick="toggleTreeBranch('branchCoords', 'pmCoords')">
+            <span id="pmCoords" class="tree-pm-box">-</span>
+            <span class="mr-1 folder-icon-slot"></span><span>Coordinate Systems</span>
+          </div>
+          <div id="branchCoords" class="tree-children">
+            <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Coordinate System: EarthMJ2000Eq (Origin: Earth, Axes: MJ2000Eq)')"><span class="mr-1 coord-icon-slot"></span><span>EarthMJ2000Eq</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Coordinate System: EarthMJ2000Ec (Origin: Earth, Axes: MJ2000Ec)')"><span class="mr-1 coord-icon-slot"></span><span>EarthMJ2000Ec</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Coordinate System: EarthFixed (Origin: Earth, Axes: BodyFixed)')"><span class="mr-1 coord-icon-slot"></span><span>EarthFixed</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Coordinate System: EarthICRF (Origin: Earth, Axes: ICRF)')"><span class="mr-1 coord-icon-slot"></span><span>EarthICRF</span></div>
+          </div>
+
+          <!-- Event Locators & Functions -->
+          <div class="tree-node-row" onclick="selectTreeNode(this)">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Event Locators</span>
+          </div>
+          <div class="tree-node-row" onclick="selectTreeNode(this)">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Functions</span>
+          </div>
+        </div>
+
+        <!-- TREE 2: MISSION (Exact match to Screenshot 1) -->
+        <div id="treeMission" class="tree-list">
+          <div class="tree-node-row" onclick="toggleTreeBranch('branchMissionSeq', 'pmMissionSeq')">
+            <span id="pmMissionSeq" class="tree-pm-box">-</span>
+            <span class="mr-1 folder-icon-slot"></span><span>Mission Sequence</span>
+          </div>
+          <div id="branchMissionSeq" class="tree-children">
+            <div class="tree-node-row selected" onclick="selectTreeNode(this); openPropagateDialog(1)"><span class="mr-1 seq-prop-slot"></span><span>Propagate1</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openManeuverDialog(1)"><span class="mr-1 seq-man-slot"></span><span>Maneuver1</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openPropagateDialog(2)"><span class="mr-1 seq-prop-slot"></span><span>Propagate2</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openManeuverDialog(2)"><span class="mr-1 seq-man-slot"></span><span>Maneuver2</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openPropagateDialog(3)"><span class="mr-1 seq-prop-slot"></span><span>Propagate3</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openManeuverDialog(3)"><span class="mr-1 seq-man-slot"></span><span>Maneuver3</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openPropagateDialog(4)"><span class="mr-1 seq-prop-slot"></span><span>Propagate4</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openManeuverDialog(4)"><span class="mr-1 seq-man-slot"></span><span>Maneuver4</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openPropagateDialog(5)"><span class="mr-1 seq-prop-slot"></span><span>Propagate5</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openManeuverDialog(5)"><span class="mr-1 seq-man-slot"></span><span>Maneuver5</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openPropagateDialog(6)"><span class="mr-1 seq-prop-slot"></span><span>Propagate6</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openManeuverDialog(6)"><span class="mr-1 seq-man-slot"></span><span>Maneuver6</span></div>
+            <div class="tree-node-row" onclick="selectTreeNode(this); openPropagateDialog(7)"><span class="mr-1 seq-prop-slot"></span><span>Propagate7</span></div>
+          </div>
+        </div>
+
+        <!-- Right-side Vertical Filter Strip inside Mission Tab (Exact match to Screenshot 1) -->
+        <div id="missionFilterStrip" class="mission-filter-strip">
+          <div class="mission-mini-tool" title="Expand All"><span class="text-[9px] text-blue-800 font-bold">▼</span></div>
+          <div class="mission-mini-tool" title="Filter Propagate"><span class="text-[9px] text-blue-600">⧩</span></div>
+          <div class="mission-mini-tool" title="Filter Maneuver"><span class="text-[9px] text-blue-600">⧩</span></div>
+          <div class="mission-mini-tool" title="Filter Solver"><span class="text-[9px] text-blue-600">⧩</span></div>
+          <div class="mission-mini-tool" title="Filter Script"><span class="text-[9px] text-green-700">⧩</span></div>
+          <div class="mission-mini-tool" title="Filter Control"><span class="text-[9px] text-amber-700">⧩</span></div>
+          <div class="mission-mini-tool" title="Dock Mission Tree"><span class="text-[9px] text-blue-800">⊞</span></div>
+          <div class="mission-mini-tool" title="Equation"><span class="text-[8px] font-bold text-red-700">x=</span></div>
+          <div class="mission-mini-tool" title="Plot"><span class="text-[9px] text-purple-700">📈</span></div>
+          <div class="mission-mini-tool" title="Function"><span class="text-[8px] italic font-serif text-blue-900">fx</span></div>
+        </div>
+
+        <!-- TREE 3: OUTPUT (Exact match to Screenshot 2) -->
+        <div id="treeOutput" class="tree-list hidden">
+          <div class="tree-node-row" onclick="toggleTreeBranch('branchOutReports', 'pmOutReports')">
+            <span id="pmOutReports" class="tree-pm-box">-</span>
+            <span class="mr-1 folder-icon-slot"></span><span>Reports</span>
+          </div>
+          <div id="branchOutReports" class="tree-children">
+            <div class="tree-node-row selected" onclick="selectTreeNode(this); openWindow('winReport')">
+              <span class="mr-1 report-icon-slot"></span><span>ReportFile1</span>
+            </div>
+          </div>
+          <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Ephemeris Files group checked.')">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Ephemeris Files</span>
+          </div>
+          <div class="tree-node-row" onclick="selectTreeNode(this); openWindow('winOrbitView')">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Orbit Views</span>
+          </div>
+          <div class="tree-node-row" onclick="selectTreeNode(this); openWindow('winGroundTrack')">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Ground Track Plots</span>
+          </div>
+          <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('XY Plots group checked.')">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>XY Plots</span>
+          </div>
+          <div class="tree-node-row" onclick="selectTreeNode(this); logConsole('Events group checked.')">
+            <span class="w-[13px] inline-block"></span><span class="mr-1 folder-icon-slot"></span><span>Events</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         CENTRAL MDI WORKSPACE (#808080 background + All 6 Draggable Windows)
+         ====================================================================== -->
+    <main id="mdiWorkspace" class="mdi-workspace">
+
+      <!-- ====================================================================
+           WINDOW 1: ReportFile1
+           ==================================================================== -->
+      <section id="winReport" class="mdi-window" style="left: 2px; top: 2px; width: 575px; height: 492px; z-index: 10;" onmousedown="bringToFront('winReport')">
+        <div class="mdi-titlebar" onmousedown="startDragWindow(event, 'winReport')">
+          <div class="mdi-title-left">
+            <span class="text-[#5e6e7e] font-normal">ReportFile1 - C:\Users\USER\Desktop\Orbit-First\gmat-win-R2026a\bin\..\output\ReportFile1.txt</span>
+          </div>
+          <div class="mdi-ctrl-group">
+            <div class="mdi-ctrl-btn" onclick="minimizeWindow('winReport')" title="Minimize">_</div>
+            <div class="mdi-ctrl-btn" onclick="toggleMaximizeWindow('winReport')" title="Maximize">&#9633;</div>
+            <div class="mdi-ctrl-btn close-neutral" onclick="closeWindow('winReport')" title="Close">&#10005;</div>
+          </div>
+        </div>
+        <div class="mdi-body">
+          <div id="reportTextContent" class="report-text-area"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           WINDOW 2: DefaultGroundTrackPlot
+           ==================================================================== -->
+      <section id="winGroundTrack" class="mdi-window" style="left: 696px; top: 2px; width: 278px; height: 242px; z-index: 12;" onmousedown="bringToFront('winGroundTrack')">
+        <div class="mdi-titlebar" onmousedown="startDragWindow(event, 'winGroundTrack')">
+          <div class="mdi-title-left">
+            <span class="globe-icon-slot"></span>
+            <span>DefaultGroundTrackPlot</span>
+          </div>
+          <div class="mdi-ctrl-group">
+            <div class="mdi-ctrl-btn" onclick="minimizeWindow('winGroundTrack')" title="Minimize">_</div>
+            <div class="mdi-ctrl-btn" onclick="toggleMaximizeWindow('winGroundTrack')" title="Maximize">&#9633;</div>
+            <div class="mdi-ctrl-btn close-neutral" onclick="closeWindow('winGroundTrack')" title="Close">&#10005;</div>
+          </div>
+        </div>
+        <div class="mdi-body bg-[#1c5789] p-[6px]">
+          <canvas id="groundTrackCanvas" class="w-full h-full block border border-white/60"></canvas>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           WINDOW 3: DefaultOrbitView (Supports Normal & Maximized Screenshot 3 Mode)
+           ==================================================================== -->
+      <section id="winOrbitView" class="mdi-window active-win" style="left: 170px; top: 222px; width: 808px; height: 342px; z-index: 15;" onmousedown="bringToFront('winOrbitView')">
+        <div id="orbitViewTitleBar" class="mdi-titlebar" onmousedown="startDragWindow(event, 'winOrbitView')">
+          <div class="mdi-title-left">
+            <span class="globe-icon-slot"></span>
+            <span>DefaultOrbitView</span>
+          </div>
+          <div class="mdi-ctrl-group">
+            <div class="mdi-ctrl-btn" onclick="minimizeWindow('winOrbitView')" title="Minimize">_</div>
+            <div class="mdi-ctrl-btn" onclick="applyScreenshotState(3)" title="Maximize to Full MDI Workspace (Screenshot 3)">&#9633;</div>
+            <div class="mdi-ctrl-btn close-red" onclick="closeWindow('winOrbitView')" title="Close">&#10005;</div>
+          </div>
+        </div>
+        <div class="mdi-body">
+          <!-- DefaultOrbitView Sub-Toolbar (Exact match to Screenshots 1, 2, 3) -->
+          <div class="h-[24px] bg-[#f4f4f4] border-b border-[#b0b0b0] flex items-center justify-between px-1 shrink-0">
+            <div class="flex items-center gap-1">
+              <!-- Rotate View Button -->
+              <button class="w-[20px] h-[20px] flex items-center justify-center hover:bg-blue-100 border border-transparent hover:border-blue-300" title="Orbit Camera (Drag on 3D Canvas)" onclick="resetOrbitCamera()">
+                <svg width="13" height="13" viewBox="0 0 16 16">
+                  <path d="M3 8a5 5 0 1 1 2 4" fill="none" stroke="#1976d2" stroke-width="1.6"/>
+                  <polygon points="2,12 6,12 4,9" fill="#1976d2"/>
+                </svg>
+              </button>
+              <!-- Pan View Button -->
+              <button class="w-[20px] h-[20px] flex items-center justify-center hover:bg-blue-100 border border-transparent hover:border-blue-300" title="Pan View" onclick="resetOrbitCamera()">
+                <svg width="13" height="13" viewBox="0 0 16 16">
+                  <path d="M3 8h10M8 3v10" stroke="#757575" stroke-width="1.4"/>
+                </svg>
+              </button>
+              <div class="w-[1px] h-[15px] bg-gray-300 mx-0.5"></div>
+              <!-- A / Axis Icon -->
+              <button class="w-[20px] h-[20px] flex items-center justify-center hover:bg-blue-100 border border-transparent hover:border-blue-300" title="Toggle Coordinate Axes" onclick="toggleAxesVisibility()">
+                <svg width="13" height="13" viewBox="0 0 16 16">
+                  <polygon points="8,2 14,14 2,14" fill="#2b7de9"/>
+                  <polygon points="8,5 12,13 4,13" fill="#90caf9"/>
+                </svg>
+              </button>
+              <!-- Speed Badge 3600x -->
+              <span id="orbitSpeedBadge" class="px-1.5 py-0.5 bg-white border border-gray-300 text-[11px] text-gray-800 font-sans cursor-pointer" onclick="changeAnimSpeed(2)" title="Click to cycle animation speed">3600x</span>
+            </div>
+
+            <!-- Middle White Bar -->
+            <div class="flex-1 mx-1.5 h-[16px] bg-white border border-[#d0d0d0]"></div>
+
+            <!-- Right View Selector -->
+            <div class="flex items-center gap-1">
+              <select class="h-[20px] border border-[#b0b0b0] bg-white text-[11px] px-1 outline-none" onchange="resetOrbitCamera()">
+                <option>DefaultOrbitView_View</option>
+                <option>EarthMJ2000Eq_Nadir</option>
+                <option>Spacecraft_Human_View</option>
+              </select>
+              <button class="w-[20px] h-[20px] border border-gray-300 bg-white flex items-center justify-center hover:bg-green-50" title="Reset Camera Angle to Screenshot Default" onclick="resetOrbitCamera()">
+                <svg width="12" height="12" viewBox="0 0 16 16">
+                  <rect x="2" y="2" width="12" height="12" fill="none" stroke="#2e7d32" stroke-width="1.4" stroke-dasharray="2,1"/>
+                  <circle cx="8" cy="8" r="2.5" fill="#2e7d32"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3D Earth & Orbit Canvas -->
+          <div class="relative flex-1 w-full h-full bg-[#000116] overflow-hidden">
+            <canvas id="orbit3DCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            <!-- Interactive Hint Badge in Top-Right of 3D View -->
+            <div class="absolute top-2 right-2 bg-black/60 text-cyan-200 border border-cyan-500/40 px-2 py-0.5 rounded text-[10px] pointer-events-none">
+              可拖曳旋轉 3D 地球 / 滾輪縮放
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           WINDOW 4: ImpulsiveBurn1 (Bottom-Left Dialog in Screenshot 1)
+           ==================================================================== -->
+      <section id="winImpulsiveBurn1" class="mdi-window dialog-win" style="left: 6px; top: 256px; width: 288px; height: 325px; z-index: 25;" onmousedown="bringToFront('winImpulsiveBurn1')">
+        <div class="mdi-titlebar" onmousedown="startDragWindow(event, 'winImpulsiveBurn1')">
+          <div class="mdi-title-left">
+            <span class="globe-icon-slot"></span>
+            <span id="burnDialogTitle">ImpulsiveBurn1</span>
+          </div>
+          <div class="mdi-ctrl-group">
+            <div class="mdi-ctrl-btn" onclick="minimizeWindow('winImpulsiveBurn1')">_</div>
+            <div class="mdi-ctrl-btn text-gray-400 cursor-default">&#9633;</div>
+            <div class="mdi-ctrl-btn close-neutral" onclick="closeWindow('winImpulsiveBurn1')">&#10005;</div>
+          </div>
+        </div>
+        <div class="mdi-body p-2 justify-between">
+          <div>
+            <!-- Coordinate System (Top part partially covered by Propagate1 in Screenshot 1, visible when dragged/focused!) -->
+            <fieldset class="win-fieldset">
+              <legend>Coordinate System</legend>
+              <div class="grid grid-cols-[105px_1fr] gap-y-1.5 items-center">
+                <span>Coordinate System</span>
+                <select class="win-select"><option>Local</option><option>EarthMJ2000Eq</option></select>
+                <span>Origin</span>
+                <select class="win-select"><option>Earth</option><option>Luna</option></select>
+                <span>Axes</span>
+                <select class="win-select"><option>VNB</option><option>MJ2000Eq</option></select>
+              </div>
+            </fieldset>
+
+            <!-- Vector Elements (Element3: 0.03395131871 km/s clearly shown in Screenshot 1) -->
+            <fieldset class="win-fieldset">
+              <legend>Vector</legend>
+              <div class="grid grid-cols-[62px_1fr_36px] gap-x-1.5 gap-y-1.5 items-center">
+                <span>Element1</span>
+                <input id="burnElem1" type="text" value="0" class="win-input" oninput="enableApply('btnBurnApply')" />
+                <span>km/s</span>
+                <span>Element2</span>
+                <input id="burnElem2" type="text" value="0" class="win-input" oninput="enableApply('btnBurnApply')" />
+                <span>km/s</span>
+                <span>Element3</span>
+                <input id="burnElem3" type="text" value="0.03395131871" class="win-input" oninput="enableApply('btnBurnApply')" />
+                <span>km/s</span>
+              </div>
+            </fieldset>
+
+            <!-- Mass Change (Exact match to Screenshot 1) -->
+            <fieldset class="win-fieldset">
+              <legend>Mass Change</legend>
+              <label class="flex items-center gap-1.5 mb-2 cursor-pointer">
+                <input id="chkDecMass" type="checkbox" onchange="toggleBurnMassFields()" />
+                <span>Decrement Mass</span>
+              </label>
+              <div class="grid grid-cols-[95px_1fr_36px] gap-x-1.5 gap-y-1.5 items-center">
+                <span class="text-gray-500" id="lblBurnTank">Tank</span>
+                <select id="selBurnTank" class="win-select" disabled>
+                  <option>No Fuel Tanks Av.</option>
+                  <option>ChemicalTank1</option>
+                </select>
+                <span></span>
+
+                <span class="text-gray-500" id="lblBurnIsp">Isp</span>
+                <input id="inpBurnIsp" type="text" value="300" class="win-input" disabled />
+                <span class="text-gray-500">s</span>
+
+                <span class="text-gray-500" id="lblBurnG">GravitationalAccel</span>
+                <input id="inpBurnG" type="text" value="9.81" class="win-input" disabled />
+                <span class="text-gray-500">m/s^2</span>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Bottom Dialog Buttons -->
+          <div class="flex items-center justify-between pt-1 border-t border-gray-300">
+            <div class="flex items-center gap-1">
+              <button class="win-icon-btn" title="Show Script" onclick="openWindow('winScript')">
+                <span class="script-icon-slot"></span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button class="win-btn" onclick="applyBurnChanges(true)">OK</button>
+              <button id="btnBurnApply" class="win-btn" disabled onclick="applyBurnChanges(false)">Apply</button>
+              <button class="win-btn" onclick="closeWindow('winImpulsiveBurn1')">Cancel</button>
+              <button class="win-btn ml-1" onclick="toggleAnalysisModal(true)">Help</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           WINDOW 5: Maneuver1 (Bottom-Center Dialog in Screenshot 1)
+           ==================================================================== -->
+      <section id="winManeuver1" class="mdi-window dialog-win" style="left: 325px; top: 388px; width: 295px; height: 158px; z-index: 30;" onmousedown="bringToFront('winManeuver1')">
+        <div class="mdi-titlebar" onmousedown="startDragWindow(event, 'winManeuver1')">
+          <div class="mdi-title-left">
+            <span class="globe-icon-slot"></span>
+            <span id="maneuverDialogTitle">Maneuver1</span>
+          </div>
+          <div class="mdi-ctrl-group">
+            <div class="mdi-ctrl-btn" onclick="minimizeWindow('winManeuver1')">_</div>
+            <div class="mdi-ctrl-btn text-gray-400 cursor-default">&#9633;</div>
+            <div class="mdi-ctrl-btn close-red" onclick="closeWindow('winManeuver1')">&#10005;</div>
+          </div>
+        </div>
+        <div class="mdi-body p-2.5 justify-between">
+          <div class="flex flex-col items-center justify-center pt-2 gap-2">
+            <div class="grid grid-cols-[65px_125px] items-center gap-x-2 gap-y-2">
+              <span>Burn</span>
+              <select id="maneuverBurnSelect" class="win-select" onchange="enableApply('btnManeuverApply')">
+                <option>ImpulsiveBurn1</option>
+                <option>ImpulsiveBurn2</option>
+                <option>ImpulsiveBurn3</option>
+                <option>ImpulsiveBurn4</option>
+                <option>ImpulsiveBurn5</option>
+                <option>ImpulsiveBurn6</option>
+                <option>ImpulsiveBurn7</option>
+              </select>
+              <span>Spacecraft</span>
+              <select id="maneuverScSelect" class="win-select" onchange="enableApply('btnManeuverApply')">
+                <option>Human</option>
+                <option>Alien</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-1.5 mt-0.5 cursor-pointer mr-10">
+              <input type="checkbox" onchange="enableApply('btnManeuverApply')" />
+              <span>Backprop</span>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between pt-1.5 border-t border-gray-300">
+            <div class="flex items-center gap-0.5">
+              <button class="win-icon-btn" title="Show Script" onclick="openWindow('winScript')"><span class="script-icon-slot"></span></button>
+              <button class="win-icon-btn" title="Command Summary" onclick="logConsole('Maneuver1 Summary: Applies ImpulsiveBurn1 to Human spacecraft.')"><span class="report-icon-slot"></span></button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button class="win-btn default-focus" onclick="saveDialog('winManeuver1', 'Maneuver1')">OK</button>
+              <button id="btnManeuverApply" class="win-btn" disabled onclick="logConsole('Maneuver1 configuration applied.')">Apply</button>
+              <button class="win-btn" onclick="closeWindow('winManeuver1')">Cancel</button>
+              <button class="win-btn" onclick="toggleAnalysisModal(true)">Help</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           WINDOW 6: Propagate1 (Center Floating Dialog in Screenshot 1)
+           ==================================================================== -->
+      <section id="winPropagate1" class="mdi-window dialog-win" style="left: 98px; top: 55px; width: 604px; height: 332px; z-index: 35;" onmousedown="bringToFront('winPropagate1')">
+        <div class="mdi-titlebar" onmousedown="startDragWindow(event, 'winPropagate1')">
+          <div class="mdi-title-left">
+            <span class="globe-icon-slot"></span>
+            <span id="propagateDialogTitle">Propagate1</span>
+          </div>
+          <div class="mdi-ctrl-group">
+            <div class="mdi-ctrl-btn" onclick="minimizeWindow('winPropagate1')">_</div>
+            <div class="mdi-ctrl-btn text-gray-400 cursor-default">&#9633;</div>
+            <div class="mdi-ctrl-btn close-neutral" onclick="closeWindow('winPropagate1')">&#10005;</div>
+          </div>
+        </div>
+        <div class="mdi-body p-2 justify-between">
+          <div>
+            <!-- Group 1: Propagators and Spacecraft -->
+            <fieldset class="win-fieldset">
+              <legend>Propagators and Spacecraft</legend>
+              <div class="flex items-center justify-between mb-2 px-1">
+                <div class="flex items-center gap-2">
+                  <span>Propagate Mode:</span>
+                  <select class="win-select w-[96px]" onchange="enableApply('btnPropApply')">
+                    <option>None</option>
+                    <option>Synchronized</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-3">
+                  <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="checkbox" onchange="enableApply('btnPropApply')" />
+                    <span>Backwards Propagation</span>
+                  </label>
+                  <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="checkbox" onchange="enableApply('btnPropApply')" />
+                    <span>Propagate STM</span>
+                  </label>
+                  <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="checkbox" onchange="enableApply('btnPropApply')" />
+                    <span>Compute A Matrix</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Propagator & Spacecraft List Table -->
+              <div class="px-10">
+                <table class="gmat-grid-table">
+                  <thead>
+                    <tr>
+                      <th class="w-[18px]"></th>
+                      <th class="w-[180px]">Propagator</th>
+                      <th class="w-[18px]"></th>
+                      <th>Spacecraft List</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="p-0 text-center"><button class="ellipsis-cell-btn" onclick="logConsole('Propagator selector: DefaultProp')">...</button></td>
+                      <td contenteditable="true" oninput="enableApply('btnPropApply')">DefaultProp</td>
+                      <td class="p-0 text-center"><button class="ellipsis-cell-btn" onclick="logConsole('Spacecraft List selector: Human, Alien')">...</button></td>
+                      <td contenteditable="true" oninput="enableApply('btnPropApply')">Human, Alien</td>
+                    </tr>
+                    <tr>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </fieldset>
+
+            <!-- Group 2: Stopping Conditions -->
+            <fieldset class="win-fieldset">
+              <legend>Stopping Conditions</legend>
+              <div class="flex items-center gap-3 mb-2 px-1">
+                <span>Stop Tolerance:</span>
+                <input id="propStopTol" type="text" value="1e-07" class="win-input w-[96px]" oninput="enableApply('btnPropApply')" />
+              </div>
+
+              <div class="px-10">
+                <table class="gmat-grid-table">
+                  <thead>
+                    <tr>
+                      <th class="w-[18px]"></th>
+                      <th class="w-[180px]">Parameter</th>
+                      <th class="w-[24px]"></th>
+                      <th class="w-[18px]"></th>
+                      <th>Condition</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="p-0 text-center"><button class="ellipsis-cell-btn">...</button></td>
+                      <td contenteditable="true" oninput="enableApply('btnPropApply')">Human.ElapsedSecs</td>
+                      <td class="text-center">=</td>
+                      <td class="p-0 text-center"><button class="ellipsis-cell-btn">...</button></td>
+                      <td id="propCond1" contenteditable="true" oninput="enableApply('btnPropApply')">10</td>
+                    </tr>
+                    <tr>
+                      <td class="p-0 text-center"><button class="ellipsis-cell-btn">...</button></td>
+                      <td contenteditable="true" oninput="enableApply('btnPropApply')">Alien.ElapsedSecs</td>
+                      <td class="text-center">=</td>
+                      <td class="p-0 text-center"><button class="ellipsis-cell-btn">...</button></td>
+                      <td id="propCond2" contenteditable="true" oninput="enableApply('btnPropApply')">10</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </fieldset>
+
+            <!-- Group 3: Colors -->
+            <fieldset class="win-fieldset mb-1">
+              <legend>Colors</legend>
+              <div class="flex items-center justify-center gap-6 py-0.5">
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="chkOverrideColor" type="checkbox" onchange="enableApply('btnPropApply')" />
+                  <span>Override Color For This Segment</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <span class="text-gray-400">Orbit Color</span>
+                  <input type="color" value="#f28b82" class="w-[46px] h-[18px] border border-gray-300 p-0 cursor-pointer" onchange="enableApply('btnPropApply')" />
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Bottom Button Bar -->
+          <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center gap-1">
+              <button class="win-icon-btn" title="Show Script" onclick="openWindow('winScript')"><span class="script-icon-slot"></span></button>
+              <button class="win-icon-btn" title="Command Summary" onclick="logConsole('Propagate1 Summary: Propagates Human & Alien for 10.0 ElapsedSecs.')"><span class="report-icon-slot"></span></button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button class="win-btn" onclick="saveDialog('winPropagate1', 'Propagate1')">OK</button>
+              <button id="btnPropApply" class="win-btn" disabled onclick="logConsole('Propagate1 changes applied.')">Apply</button>
+              <button class="win-btn" onclick="closeWindow('winPropagate1')">Cancel</button>
+            </div>
+            <div>
+              <button class="win-btn" onclick="toggleAnalysisModal(true)">Help</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           WINDOW 7 (Bonus Interactive Window): set.script / Spacecraft Inspector
+           (Hidden by default, pops up when clicking set.script or Spacecraft!)
+           ==================================================================== -->
+      <section id="winScript" class="mdi-window dialog-win hidden" style="left: 190px; top: 70px; width: 540px; height: 360px; z-index: 45;" onmousedown="bringToFront('winScript')">
+        <div class="mdi-titlebar" onmousedown="startDragWindow(event, 'winScript')">
+          <div class="mdi-title-left">
+            <span class="script-icon-slot"></span>
+            <span id="scriptWinTitle">C:\Users\USER\Desktop\Orbit-Rank\set.script</span>
+          </div>
+          <div class="mdi-ctrl-group">
+            <div class="mdi-ctrl-btn" onclick="closeWindow('winScript')">_</div>
+            <div class="mdi-ctrl-btn" onclick="toggleMaximizeWindow('winScript')">&#9633;</div>
+            <div class="mdi-ctrl-btn close-red" onclick="closeWindow('winScript')">&#10005;</div>
+          </div>
+        </div>
+        <div class="mdi-body p-1.5 flex flex-col justify-between">
+          <textarea id="scriptEditorArea" class="flex-1 w-full bg-white border border-gray-400 p-2 font-mono text-[11.5px] leading-[15px] outline-none resize-none" spellcheck="false">%General Mission Analysis Tool(GMAT) Script
+%Created: 2026-10-20 00:22:23
+
+%----------------------------------------
+%---------- Spacecraft
+%----------------------------------------
+Create Spacecraft Human;
+GMAT Human.DateFormat = UTCModJulian;
+GMAT Human.Epoch = '31333.5';
+GMAT Human.CoordinateSystem = EarthMJ2000Eq;
+GMAT Human.DisplayStateType = Cartesian;
+GMAT Human.X = 7258.984829200938;
+GMAT Human.Y = 1297.35822854238;
+GMAT Human.Z = 21.77951205085255;
+GMAT Human.OrbitColor = Red;
+
+Create Spacecraft Alien;
+GMAT Alien.DateFormat = UTCModJulian;
+GMAT Alien.Epoch = '31333.5';
+GMAT Alien.CoordinateSystem = EarthMJ2000Eq;
+GMAT Alien.OrbitColor = Green;
+
+%----------------------------------------
+%---------- Burns
+%----------------------------------------
+Create ImpulsiveBurn ImpulsiveBurn1;
+GMAT ImpulsiveBurn1.CoordinateSystem = Local;
+GMAT ImpulsiveBurn1.Origin = Earth;
+GMAT ImpulsiveBurn1.Axes = VNB;
+GMAT ImpulsiveBurn1.Element1 = 0;
+GMAT ImpulsiveBurn1.Element2 = 0;
+GMAT ImpulsiveBurn1.Element3 = 0.03395131871;
+
+%----------------------------------------
+%---------- Mission Sequence
+%----------------------------------------
+BeginMissionSequence;
+Propagate 'Propagate1' DefaultProp(Human, Alien) {Human.ElapsedSecs = 10, Alien.ElapsedSecs = 10};
+Maneuver 'Maneuver1' ImpulsiveBurn1(Human);
+Propagate 'Propagate2' DefaultProp(Human, Alien) {Human.ElapsedSecs = 10, Alien.ElapsedSecs = 10};</textarea>
+          <div class="flex items-center justify-between pt-1.5">
+            <span class="text-[11px] text-emerald-700 font-semibold">GUI/Script Status: Synchronized</span>
+            <div class="flex gap-1.5">
+              <button class="win-btn default-focus" onclick="runMissionSimulation(); closeWindow('winScript')">Save, Sync &amp; Run</button>
+              <button class="win-btn" onclick="closeWindow('winScript')">Close</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       ROW 5: BOTTOM OUTPUT CONSOLE (Mission run completed. Total Run Time: 4.420 seconds)
+       ======================================================================== -->
+  <footer class="gmat-bottom-console shrink-0">
+    <div id="consoleOutput" class="console-scroll">Mission run completed.
+===&gt; Total Run Time: 4.420 seconds
+
+========================================</div>
+  </footer>
+
+  <!-- ========================================================================
+       LINE-BY-LINE DEEP ANALYSIS MODAL (三張 GMAT 軟體圖片逐行深度解析報告)
+       ======================================================================== -->
+  <div id="analysisModal" class="fixed inset-0 bg-black/65 z-[99999] hidden items-center justify-center p-4">
+    <div class="bg-[#f4f6f9] border-2 border-[#2b4560] shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col rounded overflow-hidden select-text">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-[#1b3a5c] to-[#2c5d94] text-white px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔍</span>
+          <h2 class="font-bold text-sm tracking-wide">
+            NASA GMAT (General Mission Analysis Tool R2026a) 三張截圖逐行深度解析報告
+          </h2>
+        </div>
+        <button onclick="toggleAnalysisModal(false)" class="px-2.5 py-0.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded text-xs cursor-pointer">
+          ✕ 關閉解析視窗
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-5 text-[12.5px] leading-relaxed text-gray-800">
+        <!-- Section 1 -->
+        <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+          <h3 class="font-bold text-blue-900 text-sm border-b pb-1.5 mb-2.5">
+            一、頂部標題列、選單列與 21 顆工具列圖示逐行解析（三圖共通頂部架構）
+          </h3>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li>
+              <strong>第 1 行（Windows 標題列）：</strong>
+              顯示當前載入腳本完整路徑 <code>C:\Users\USER\Desktop\Orbit-Rank\set.script - General Mission Analysis Tool (GMAT)</code>。在<strong>截圖 3</strong> 中，因為子視窗 <code>DefaultOrbitView</code> 被最大化（Maximized），MDI 架構自動在標題尾端加上 <code>- [DefaultOrbitView]</code>。
+            </li>
+            <li>
+              <strong>第 2 行（主選單列 Menu Bar）：</strong>
+              包含 <code>File</code>（腳本開檔/存檔）、<code>Edit</code>（剪下/複製/貼上）、<code>Window</code>（MDI 視窗並排/層疊控制）、<code>Help</code>（說明文件）。
+            </li>
+            <li>
+              <strong>第 3 行（主工具列 Main Toolbar，由左至右共 5 大分組）：</strong>
+              <ol class="list-decimal pl-5 mt-1 space-y-1">
+                <li><strong>檔案與編輯組：</strong>New（新增）、Open（開啟）、Save（儲存磁片）、Copy（複製）、Cut（剪刀）、Paste（貼上）、Print（列印）。</li>
+                <li><strong>模擬執行與視窗組：</strong><span class="text-blue-700 font-semibold">Run（深藍色三角形 ▶，執行軌道模擬）</span>、Pause（暫停 ⏸）、Stop（停止 ■）、Close All（關閉全部視窗）、Close Current（關閉當前視窗）。</li>
+                <li><strong>輔助工具組：</strong>Screenshot（相機截圖）、About/Web Info（藍底白字 <code>i</code>）、Help（藍底白字 <code>?</code>）。</li>
+                <li><strong>動畫控制組（Animation）：</strong>包含 Play（播放軌道動畫）、Stop（停止）、Fast Forward（加速 ⏩）、Slow Down（減速 ⏪）四顆立體按鈕。</li>
+                <li><strong>GUI/腳本同步狀態（GUI/Script Sync Status）：</strong>綠底綠字標籤 <span class="bg-[#2e8540] text-[#7fff7f] px-1.5 py-0.5 font-mono text-xs">Synchronized</span>，代表圖形介面設定與底層 <code>set.script</code> 語法完全同步無衝突。</li>
+              </ol>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+          <h3 class="font-bold text-blue-900 text-sm border-b pb-1.5 mb-2.5">
+            二、左側導覽樹狀面板（三張截圖分別展示三個不同分頁！）
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-blue-50/60 p-3 rounded border border-blue-200">
+              <div class="font-bold text-blue-950 mb-1">📸 截圖 1：Mission 分頁</div>
+              <p class="text-xs text-gray-700">
+                展示 <code>Mission Sequence</code>（任務時序樹），由上而下交替執行 7 段軌道傳播與 6 次變軌機動：<br/>
+                <code>Propagate1</code> &rarr; <code>Maneuver1</code> &rarr; <code>Propagate2</code> &rarr; <code>Maneuver2</code> &rarr; ... &rarr; <code>Propagate7</code>。<br/>
+                右側附帶一排垂直過濾器小圖示（漏斗、方程式 <code>x=</code>、函數 <code>fx</code>）。
+              </p>
+            </div>
+            <div class="bg-emerald-50/60 p-3 rounded border border-emerald-200">
+              <div class="font-bold text-emerald-950 mb-1">📸 截圖 2：Output 分頁</div>
+              <p class="text-xs text-gray-700">
+                展示模擬完成後的輸出產物樹：<br/>
+                展開 <code>Reports</code> 資料夾顯示 <code>ReportFile1</code>；下方依序為 <code>Ephemeris Files</code>、<code>Orbit Views</code>、<code>Ground Track Plots</code>、<code>XY Plots</code>、<code>Events</code>。
+              </p>
+            </div>
+            <div class="bg-amber-50/60 p-3 rounded border border-amber-200">
+              <div class="font-bold text-amber-950 mb-1">📸 截圖 3：Resources 分頁</div>
+              <p class="text-xs text-gray-700">
+                完整展開任務資源配置：<br/>
+                • <strong>Spacecraft：</strong><code>Human</code>、<code>Alien</code>（雙太空船追逐/伴飛任務）<br/>
+                • <strong>Burns：</strong><code>ImpulsiveBurn1</code> ~ <code>7</code><br/>
+                • <strong>Propagators：</strong><code>DefaultProp</code><br/>
+                • <strong>Output：</strong><code>DefaultOrbitView</code>、<code>DefaultGroundTrack</code>、<code>ReportFile1</code><br/>
+                • <strong>Coordinate Systems：</strong><code>EarthMJ2000Eq</code> 等 4 組座標系。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+          <h3 class="font-bold text-blue-900 text-sm border-b pb-1.5 mb-2.5">
+            三、截圖 1 的三個核心任務設定視窗逐行解析（Propagate1 / Maneuver1 / ImpulsiveBurn1）
+          </h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>
+              <strong><code>Propagate1</code> 視窗（中央偏上）：</strong>
+              <ul class="list-circle pl-5 mt-1 space-y-0.5 text-xs">
+                <li><strong>Propagators and Spacecraft 區塊：</strong><code>Propagate Mode: None</code>，未勾選反向傳播/STM/A-Matrix。表格設定使用傳播器 <code>DefaultProp</code> 同時推進兩艘太空船 <code>Human, Alien</code>。</li>
+                <li><strong>Stopping Conditions 區塊：</strong>停止容許誤差 <code>Stop Tolerance: 1e-07</code>。參數條件為 <code>Human.ElapsedSecs = 10</code> 與 <code>Alien.ElapsedSecs = 10</code>（即每次傳播推進 10 秒）。</li>
+                <li><strong>Colors 區塊：</strong>未勾選 <code>Override Color For This Segment</code>，預設軌道色票為粉鮭紅（<code>#f28b82</code>）。</li>
+              </ul>
+            </li>
+            <li>
+              <strong><code>ImpulsiveBurn1</code> 視窗（左下角被部分遮擋）：</strong>
+              <ul class="list-circle pl-5 mt-1 space-y-0.5 text-xs">
+                <li><strong>速度增量元素：</strong>清楚可見 <code>Element3 = 0.03395131871 km/s</code>（約 <code>33.95 m/s</code> 的脈衝變軌 $\Delta v$）。</li>
+                <li><strong>Mass Change 區塊：</strong>未勾選 <code>Decrement Mass</code>（不計算燃料質量消耗），因此下方 <code>Tank: No Fuel Tanks Av.</code>、<code>Isp: 300 s</code>、<code>GravitationalAccel: 9.81 m/s^2</code> 皆呈反灰停用狀態。</li>
+              </ul>
+            </li>
+            <li>
+              <strong><code>Maneuver1</code> 視窗（下方中央）：</strong>
+              <ul class="list-circle pl-5 mt-1 space-y-0.5 text-xs">
+                <li>指定將 <code>Burn: ImpulsiveBurn1</code> 施加於 <code>Spacecraft: Human</code>，未勾選 <code>Backprop</code>。這解釋了為何報表中第 10 秒後 <code>Human</code> 的半長軸（SMA）發生躍升！</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Section 4 -->
+        <div class="bg-white p-4 rounded border border-gray-300 shadow-sm">
+          <h3 class="font-bold text-blue-900 text-sm border-b pb-1.5 mb-2.5">
+            四、截圖 2 &amp; 3 的數據報表（ReportFile1）與 3D/2D 軌道視圖逐行解析
+          </h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>
+              <strong><code>ReportFile1.txt</code> 報表逐行數據洞察：</strong>
+              <ul class="list-circle pl-5 mt-1 space-y-0.5 text-xs">
+                <li><strong>欄位標頭：</strong><code>Human.UTCModJulian</code>（修正儒略日）、<code>Human.EarthMJ2000Eq.X / Y / Z</code>（J2000 赤道慣性座標系位置，單位 km）、<code>Human.Earth.SMA</code>（軌道半長軸，單位 km）。</li>
+                <li><strong>第 1 ~ 11 列（Propagate1 階段，0 ~ 10 秒）：</strong>時間從 <code>31333.5</code>（對應公曆 <strong>2026 年 10 月 20 日 00:00:00 UTC</strong>）開始，每步約 1 秒（<code>0.00001157407</code> 日 = 1 秒）。此時半長軸 <code>Human.Earth.SMA</code> 維持在 <strong><code>7510 km</code></strong>（高度約 1132 km 的近地軌道）。</li>
+                <li><strong>第 12 列起（Maneuver1 點火後！）：</strong>在 <code>31333.50011574074</code>（第 10 秒）執行 <code>Maneuver1</code> 後，下一筆 <code>31333.50012731482</code> 的半長軸瞬間從 <code>7510.00076 km</code> 跳升至 <strong><code>7701.04611466414 km</code></strong>！軌道半長軸提升了約 <strong>191.05 km</strong>。</li>
+              </ul>
+            </li>
+            <li>
+              <strong><code>DefaultOrbitView</code>（3D 地球軌道視窗）與 <code>DefaultGroundTrackPlot</code>（2D 地面軌跡）：</strong>
+              <ul class="list-circle pl-5 mt-1 space-y-0.5 text-xs">
+                <li>3D 視圖視角正對地球南半球與<strong>南極洲白色冰蓋（Antarctica）</strong>，青色大箭頭標示 <code>EarthMJ2000Eq</code> 慣性座標系的 <strong>X 軸（朝右下）</strong>與 <strong>Y 軸（朝左）</strong>。</li>
+                <li>地球左下緣可見紅色（<code>Human</code>）與綠色（<code>Alien</code>）兩條伴飛軌道弧線及變軌標記點（<code>+</code>），因多次脈衝變軌使紅綠兩條軌跡逐漸分離。</li>
+                <li>左下角橘色 HUD 顯示座標系 <code>EarthMJ2000Eq</code> 與模擬結束時刻 <code>Epoch: 20 Oct 2026 00:22:23.927</code>。</li>
+              </ul>
+            </li>
+            <li>
+              <strong>底部輸出主控台（Output Console）：</strong>
+              顯示 <code>Mission run completed.</code> 與 <code>===&gt; Total Run Time: 4.420 seconds</code>，代表整段腳本運算耗時 4.420 秒。
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT ENGINE: Exact Data, Tree Icons, Window Manager, 3D/2D Canvas
+       ======================================================================== -->
+  <script>
+    // ========================================================================
+    // 1. EXACT REPORTFILE1.TXT DATA FROM SCREENSHOTS 1 & 2 (All 35 visible rows)
+    // ========================================================================
+    const REPORT_HEADER = "Human.UTCModJulian       Human.EarthMJ2000Eq.X    Human.EarthMJ2000Eq.Y    Human.EarthMJ2000Eq.Z    Human.Earth.SMA";
+    const REPORT_ROWS = [
+      ["31333.5",           "7258.984829200938", "1297.35822854238",  "21.77951205085255", "7510"],
+      ["31333.50001157407", "7257.711827167614", "1304.566607339154", "21.93135094422298", "7510.00007748103"],
+      ["31333.50002314815", "7256.431787929523", "1311.774338441301", "22.08316879813241", "7510.00015465206"],
+      ["31333.50003472222", "7255.144712752853", "1318.98051495621",  "22.2349654870589",  "7510.00023151134"],
+      ["31333.5000462963",  "7253.850602843845", "1326.185429992461", "22.38674083550098", "7510.00030805715"],
+      ["31333.50005787037", "7252.549459455973", "1333.389076659969", "22.53849468797768", "7510.00038428775"],
+      ["31333.50006944445", "7251.241283828358", "1340.59144806976",  "22.6902269690296",  "7510.00046020138"],
+      ["31333.50008101852", "7249.926077248714", "1347.79253733416",  "22.8419375832171",  "7510.00053579631"],
+      ["31333.50009259259", "7248.603840950352", "1354.992337566791", "22.99362594512241", "7510.00061107077"],
+      ["31333.50010416667", "7247.274576213602", "1362.190841882414", "23.14529244934883", "7510.00068602302"],
+      ["31333.50011574074", "7245.938284315916", "1369.388043397154", "23.296936790521",   "7510.00076065128"],
+      ["31333.50012731482", "7244.578741811746", "1376.680964529541", "23.48251001626389", "7701.04611466414"],
+      ["31333.50013888889", "7243.212174353053", "1383.972568944197", "23.66806075386987", "7701.04670738166"],
+      ["31333.50015046297", "7241.838583069813", "1391.262849607237", "23.85358879360652", "7701.04929978531"],
+      ["31333.50016203704", "7240.457968329957", "1398.551799484975", "24.0390939257357",  "7701.05089137470"],
+      ["31333.50017361111", "7239.070331586807", "1405.83941154403",  "24.22457600051384", "7701.05148204426"],
+      ["31333.50018518519", "7236.475673684664", "1412.32567875124",  "24.41003482819208", "7701.05207209231"],
+      ["31333.50019675926", "7234.873695532014", "1420.060594073715", "24.59547022601655", "7701.05266141576"],
+      ["31333.50020833333", "7233.265288",       "1427.34415",        "24.780882",         "7701.053250"],
+      ["31333.50021990741", "7231.649852",       "1434.62635",        "24.966270",         "7701.053838"],
+      ["31333.50023148148", "7230.025849",       "1441.90718",        "25.151634",         "7701.054425"],
+      ["31333.50024305556", "7228.397100",       "1449.18663",        "25.336973",         "7701.055011"],
+      ["31333.50025462963", "7226.760335",       "1456.46470",        "25.522287",         "7701.055596"],
+      ["31333.5002662037",  "7225.115538",       "1463.74138",        "25.707575",         "7701.056180"],
+      ["31333.50027777778", "7223.465764",       "1471.01667",        "25.892837",         "7701.056763"],
+      ["31333.50028935185", "7221.807959",       "1478.29056",        "26.078073",         "7701.057345"],
+      ["31333.50030092593", "7220.143144",       "1485.56304",        "26.263282",         "7701.057926"],
+      ["31333.5003125",     "7218.471318",       "1492.83410",        "26.448464",         "7701.058506"],
+      ["31333.50032407408", "7216.792482",       "1500.10373",        "26.633618",         "7701.059085"],
+      ["31333.50033564815", "7215.105639",       "1507.37192",        "26.818744",         "7701.059663"],
+      ["31333.50034722222", "7213.413789",       "1514.63867",        "27.003842",         "7701.060240"],
+      ["31333.5003587963",  "7211.713932",       "1521.90396",        "27.188911",         "7701.060816"],
+      ["31333.50037037037", "7210.007071",       "1529.16779",        "27.373951",         "7701.061391"],
+      ["31333.50038194445", "7208.293206",       "1536.43015",        "27.558962",         "7701.061965"],
+      ["31333.50039351852", "7206.572338",       "1543.69103",        "27.743943",         "7701.062538"],
+      ["31333.50040509259", "7204.844468",       "1550.95043",        "27.928894",         "7701.063110"],
+      ["31333.50041666667", "7203.109598",       "1558.20833",        "28.113815",         "7701.063681"],
+      ["31333.50042824074", "7201.367728",       "1565.46473",        "28.298705",         "7701.064251"]
+    ];
+
+    function renderReportFileText(customSmaJump) {
+      const container = document.getElementById("reportTextContent");
+      let lines = [REPORT_HEADER];
+      REPORT_ROWS.forEach((row, idx) => {
+        let sma = row[4];
+        if (customSmaJump && idx >= 11) {
+          sma = (customSmaJump + (idx - 11) * 0.00058).toFixed(11);
+        }
+        const c1 = row[0].padEnd(25, " ");
+        const c2 = row[1].padEnd(25, " ");
+        const c3 = row[2].padEnd(25, " ");
+        const c4 = row[3].padEnd(25, " ");
+        lines.push(`${c1}${c2}${c3}${c4}${sma}`);
+      });
+      container.textContent = lines.join("\n");
+    }
+
+    // ========================================================================
+    // 2. MINI PIXEL-ART SVG ICONS FOR SIDEBAR TREES & WINDOW HEADERS
+    // ========================================================================
+    const SVG_ICONS = {
+      folder: `<svg width="13" height="12" viewBox="0 0 16 14" class="inline"><path d="M1 2h5l1.5 2H15v9H1V2z" fill="#f8d775" stroke="#b5892e" stroke-width="1"/></svg>`,
+      sat: `<svg width="13" height="12" viewBox="0 0 16 16" class="inline"><rect x="6" y="6" width="4" height="4" fill="#fbc02d" stroke="#555" stroke-width="0.8"/><rect x="1" y="6.5" width="4.5" height="3" fill="#29b6f6" stroke="#0277bd" stroke-width="0.7"/><rect x="10.5" y="6.5" width="4.5" height="3" fill="#29b6f6" stroke="#0277bd" stroke-width="0.7"/></svg>`,
+      burn: `<svg width="13" height="12" viewBox="0 0 16 16" class="inline"><polygon points="3,13 8,3 11,9" fill="#ff9800" stroke="#e65100" stroke-width="0.8"/><polygon points="8,3 13,5 10,11" fill="#29b6f6"/></svg>`,
+      prop: `<svg width="13" height="12" viewBox="0 0 16 16" class="inline"><ellipse cx="8" cy="8" rx="6" ry="3.2" fill="none" stroke="#1e88e5" stroke-width="1.3" transform="rotate(-25 8 8)"/><circle cx="11" cy="5" r="2" fill="#e53935"/></svg>`,
+      globe: `<svg width="13" height="13" viewBox="0 0 16 16" class="inline"><circle cx="8" cy="8" r="6" fill="#2196f3" stroke="#0d47a1" stroke-width="1"/><path d="M5 5c2 0 3 2 5 2s2 3-1 4-4-1-4-6z" fill="#4caf50"/><ellipse cx="8" cy="8" rx="7.2" ry="2.3" fill="none" stroke="#ff9800" stroke-width="1.1" transform="rotate(-20 8 8)"/></svg>`,
+      map: `<svg width="13" height="12" viewBox="0 0 16 14" class="inline"><rect x="1" y="1" width="14" height="12" fill="#1565c0" stroke="#0d47a1" stroke-width="1"/><path d="M3 7c3-4 6 4 10-2" fill="none" stroke="#ffeb3b" stroke-width="1.4"/></svg>`,
+      report: `<svg width="13" height="12" viewBox="0 0 16 16" class="inline"><rect x="2" y="1" width="12" height="14" fill="#fff" stroke="#5c6bc0" stroke-width="1.1"/><line x1="4" y1="5" x2="12" y2="5" stroke="#26a69a" stroke-width="1.2"/><line x1="4" y1="8" x2="12" y2="8" stroke="#78909c" stroke-width="1"/><line x1="4" y1="11" x2="10" y2="11" stroke="#78909c" stroke-width="1"/></svg>`,
+      script: `<svg width="13" height="12" viewBox="0 0 16 16" class="inline"><rect x="2" y="1" width="12" height="14" fill="#fff" stroke="#666" stroke-width="1"/><path d="M4 5h8M4 8h6M4 11h7" stroke="#1976d2" stroke-width="1.1"/></svg>`,
+      coord: `<svg width="13" height="12" viewBox="0 0 16 16" class="inline"><path d="M4 12V3M4 12h9M4 12L1 15" fill="none" stroke="#00897b" stroke-width="1.3"/></svg>`,
+      seqProp: `<svg width="13" height="12" viewBox="0 0 16 16" class="inline"><path d="M2 11c3-7 8-7 12-2" fill="none" stroke="#1565c0" stroke-width="1.5"/><polygon points="14,9 11,7 12,11" fill="#1565c0"/></svg>`,
+      seqMan: `<svg width="13" height="12" viewBox="0 0 16 16" class="inline"><path d="M3 12L12 3" stroke="#00838f" stroke-width="1.5"/><polygon points="13,2 9,3 12,6" fill="#e65100"/></svg>`
+    };
+
+    function populateTreeIcons() {
+      document.getElementById("iconFolderSC").innerHTML = SVG_ICONS.folder;
+      document.getElementById("iconSat1").innerHTML = SVG_ICONS.sat;
+      document.getElementById("iconSat2").innerHTML = SVG_ICONS.sat;
+      document.querySelectorAll(".folder-icon-slot").forEach(el => el.innerHTML = SVG_ICONS.folder);
+      document.querySelectorAll(".burn-icon-slot").forEach(el => el.innerHTML = SVG_ICONS.burn);
+      document.querySelectorAll(".prop-icon-slot").forEach(el => el.innerHTML = SVG_ICONS.prop);
+      document.querySelectorAll(".globe-icon-slot").forEach(el => el.innerHTML = SVG_ICONS.globe);
+      document.querySelectorAll(".map-icon-slot").forEach(el => el.innerHTML = SVG_ICONS.map);
+      document.querySelectorAll(".report-icon-slot").forEach(el => el.innerHTML = SVG_ICONS.report);
+      document.querySelectorAll(".script-icon-slot").forEach(el => el.innerHTML = SVG_ICONS.script);
+      document.querySelectorAll(".coord-icon-slot").forEach(el => el.innerHTML = SVG_ICONS.coord);
+      document.querySelectorAll(".seq-prop-slot").forEach(el => el.innerHTML = SVG_ICONS.seqProp);
+      document.querySelectorAll(".seq-man-slot").forEach(el => el.innerHTML = SVG_ICONS.seqMan);
+    }
+
+    // ========================================================================
+    // 3. SIDEBAR TABS & TREE INTERACTIVITY
+    // ========================================================================
+    function switchSidebarTab(tabName) {
+      const tabs = ["Resources", "Mission", "Output"];
+      tabs.forEach(t => {
+        const btn = document.getElementById("tabBtn" + t);
+        const tree = document.getElementById("tree" + t);
+        if (t === tabName) {
+          btn.classList.add("active");
+          tree.classList.remove("hidden");
+        } else {
+          btn.classList.remove("active");
+          tree.classList.add("hidden");
+        }
+      });
+      const filterStrip = document.getElementById("missionFilterStrip");
+      filterStrip.style.display = (tabName === "Mission") ? "flex" : "none";
+    }
+
+    function toggleTreeBranch(branchId, pmId) {
+      const branch = document.getElementById(branchId);
+      const pm = document.getElementById(pmId);
+      if (!branch) return;
+      const isHidden = branch.classList.toggle("hidden");
+      if (pm) pm.textContent = isHidden ? "+" : "-";
+    }
+
+    function selectTreeNode(rowEl) {
+      document.querySelectorAll(".tree-node-row.selected").forEach(el => el.classList.remove("selected"));
+      rowEl.classList.add("selected");
+    }
+
+    // ========================================================================
+    // 4. MDI WINDOW MANAGEMENT (DRAG, Z-INDEX, MINIMIZE, MAXIMIZE, PRESETS)
+    // ========================================================================
+    let topZIndex = 40;
+    let dragState = null;
+    let savedGeometries = {};
+
+    function bringToFront(winId) {
+      const win = document.getElementById(winId);
+      if (!win) return;
+      topZIndex++;
+      win.style.zIndex = topZIndex;
+      document.querySelectorAll(".mdi-window").forEach(w => w.classList.remove("active-win"));
+      win.classList.add("active-win");
+    }
+
+    function openWindow(winId) {
+      const win = document.getElementById(winId);
+      if (!win) return;
+      win.classList.remove("hidden");
+      bringToFront(winId);
+      resizeCanvases();
+    }
+
+    function closeWindow(winId) {
+      const win = document.getElementById(winId);
+      if (!win) return;
+      win.classList.add("hidden");
+    }
+
+    function minimizeWindow(winId) {
+      const win = document.getElementById(winId);
+      if (!win) return;
+      win.style.height = "26px";
+      win.style.overflow = "hidden";
+      logConsole(`Window [${winId}] minimized. Click its tree node or maximize button to restore.`);
+    }
+
+    function toggleMaximizeWindow(winId) {
+      const win = document.getElementById(winId);
+      if (!win) return;
+      if (win.dataset.maximized === "true") {
+        const g = savedGeometries[winId];
+        if (g) {
+          win.style.left = g.left;
+          win.style.top = g.top;
+          win.style.width = g.width;
+          win.style.height = g.height;
+        }
+        win.dataset.maximized = "false";
+      } else {
+        savedGeometries[winId] = {
+          left: win.style.left,
+          top: win.style.top,
+          width: win.style.width,
+          height: win.style.height
+        };
+        win.style.left = "0px";
+        win.style.top = "0px";
+        win.style.width = "100%";
+        win.style.height = "100%";
+        win.dataset.maximized = "true";
+      }
+      bringToFront(winId);
+      resizeCanvases();
+    }
+
+    function startDragWindow(e, winId) {
+      if (e.target.closest(".mdi-ctrl-group")) return;
+      const win = document.getElementById(winId);
+      if (!win || win.dataset.maximized === "true") return;
+      bringToFront(winId);
+      // Restore if minimized
+      if (parseInt(win.style.height) <= 30 && savedGeometries[winId]) {
+        win.style.height = savedGeometries[winId].height;
+      }
+      dragState = {
+        win,
+        startX: e.clientX,
+        startY: e.clientY,
+        origLeft: win.offsetLeft,
+        origTop: win.offsetTop
+      };
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      dragState.win.style.left = Math.max(-40, dragState.origLeft + dx) + "px";
+      dragState.win.style.top = Math.max(0, dragState.origTop + dy) + "px";
+    });
+
+    window.addEventListener("mouseup", () => {
+      dragState = null;
+    });
+
+    // Dynamic Dialog Openers from Tree Nodes
+    function openPropagateDialog(index) {
+      document.getElementById("propagateDialogTitle").textContent = "Propagate" + index;
+      openWindow("winPropagate1");
+      logConsole(`Opened Mission Sequence command: Propagate${index}`);
+    }
+
+    function openManeuverDialog(index) {
+      document.getElementById("maneuverDialogTitle").textContent = "Maneuver" + index;
+      document.getElementById("maneuverBurnSelect").selectedIndex = (index - 1) % 7;
+      openWindow("winManeuver1");
+      logConsole(`Opened Mission Sequence command: Maneuver${index} (Burn: ImpulsiveBurn${index})`);
+    }
+
+    function openBurnDialog(index) {
+      document.getElementById("burnDialogTitle").textContent = "ImpulsiveBurn" + index;
+      openWindow("winImpulsiveBurn1");
+      logConsole(`Opened Resource: ImpulsiveBurn${index}`);
+    }
+
+    function openSpacecraftDialog(scName) {
+      document.getElementById("scriptWinTitle").textContent = `Spacecraft Inspector - ${scName} (set.script)`;
+      openWindow("winScript");
+      logConsole(`Inspecting Spacecraft resource: ${scName}`);
+    }
+
+    // ========================================================================
+    // 5. EXACT 3 SCREENSHOT LAYOUT STATES SWITCHER
+    // ========================================================================
+    function applyScreenshotState(stateNum) {
+      // Update top pill active styles
+      [1, 2, 3].forEach(n => {
+        const b = document.getElementById("btnState" + n);
+        if (b) b.classList.toggle("active", n === stateNum);
+      });
+
+      const winReport = document.getElementById("winReport");
+      const winGround = document.getElementById("winGroundTrack");
+      const winOrbit = document.getElementById("winOrbitView");
+      const winProp = document.getElementById("winPropagate1");
+      const winMan = document.getElementById("winManeuver1");
+      const winBurn = document.getElementById("winImpulsiveBurn1");
+      const winScript = document.getElementById("winScript");
+      const orbitTitleBar = document.getElementById("orbitViewTitleBar");
+      const maxMdiBtns = document.getElementById("maximizedMdiBarBtns");
+      const osTitle = document.getElementById("osTitleText");
+
+      winScript.classList.add("hidden");
+
+      // Reset OrbitView maximized state
+      winOrbit.dataset.maximized = "false";
+      winOrbit.style.border = "";
+      winOrbit.style.padding = "";
+      orbitTitleBar.classList.remove("hidden");
+      maxMdiBtns.classList.add("hidden");
+      maxMdiBtns.classList.remove("flex");
+      osTitle.textContent = "C:\\Users\\USER\\Desktop\\Orbit-Rank\\set.script - General Mission Analysis Tool (GMAT)";
+
+      // Restore base positions of Report, GroundTrack, OrbitView
+      winReport.classList.remove("hidden");
+      winReport.style.left = "2px";
+      winReport.style.top = "2px";
+      winReport.style.width = "575px";
+      winReport.style.height = "492px";
+      winReport.style.zIndex = 10;
+
+      winGround.classList.remove("hidden");
+      winGround.style.left = "696px";
+      winGround.style.top = "2px";
+      winGround.style.width = "278px";
+      winGround.style.height = "242px";
+      winGround.style.zIndex = 12;
+
+      winOrbit.classList.remove("hidden");
+      winOrbit.style.left = "170px";
+      winOrbit.style.top = "222px";
+      winOrbit.style.width = "808px";
+      winOrbit.style.height = "342px";
+      winOrbit.style.zIndex = 15;
+
+      if (stateNum === 1) {
+        // SCREENSHOT 1: Mission Tab + Propagate1, Maneuver1, ImpulsiveBurn1 open on top
+        switchSidebarTab("Mission");
+        winBurn.classList.remove("hidden");
+        winBurn.style.left = "6px";
+        winBurn.style.top = "256px";
+        winBurn.style.width = "288px";
+        winBurn.style.height = "325px";
+        winBurn.style.zIndex = 25;
+
+        winMan.classList.remove("hidden");
+        winMan.style.left = "325px";
+        winMan.style.top = "388px";
+        winMan.style.width = "295px";
+        winMan.style.height = "158px";
+        winMan.style.zIndex = 30;
+
+        winProp.classList.remove("hidden");
+        winProp.style.left = "98px";
+        winProp.style.top = "55px";
+        winProp.style.width = "604px";
+        winProp.style.height = "332px";
+        winProp.style.zIndex = 35;
+
+        bringToFront("winPropagate1");
+      } else if (stateNum === 2) {
+        // SCREENSHOT 2: Output Tab + Only ReportFile1, DefaultGroundTrackPlot, DefaultOrbitView
+        switchSidebarTab("Output");
+        winProp.classList.add("hidden");
+        winMan.classList.add("hidden");
+        winBurn.classList.add("hidden");
+        bringToFront("winOrbitView");
+      } else if (stateNum === 3) {
+        // SCREENSHOT 3: Resources Tab + DefaultOrbitView Maximized inside MDI Workspace
+        switchSidebarTab("Resources");
+        winProp.classList.add("hidden");
+        winMan.classList.add("hidden");
+        winBurn.classList.add("hidden");
+
+        winOrbit.style.left = "0px";
+        winOrbit.style.top = "0px";
+        winOrbit.style.width = "100%";
+        winOrbit.style.height = "100%";
+        winOrbit.style.border = "none";
+        winOrbit.style.padding = "0";
+        winOrbit.dataset.maximized = "true";
+        orbitTitleBar.classList.add("hidden");
+        maxMdiBtns.classList.remove("hidden");
+        maxMdiBtns.classList.add("flex");
+        osTitle.textContent = "C:\\Users\\USER\\Desktop\\Orbit-Rank\\set.script - General Mission Analysis Tool (GMAT) - [DefaultOrbitView]";
+        bringToFront("winOrbitView");
+      }
+
+      setTimeout(resizeCanvases, 20);
+    }
+
+    function restoreMaximizedOrbitView() {
+      applyScreenshotState(2);
+    }
+
+    function openAllWindows() {
+      ["winReport", "winGroundTrack", "winOrbitView", "winImpulsiveBurn1", "winManeuver1", "winPropagate1"].forEach(id => {
+        document.getElementById(id).classList.remove("hidden");
+      });
+      resizeCanvases();
+    }
+
+    function closeAllDialogs() {
+      ["winImpulsiveBurn1", "winManeuver1", "winPropagate1", "winScript"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    // ========================================================================
+    // 6. DIALOG CONTROLS, MISSION SIMULATION & CONSOLE LOGGING
+    // ========================================================================
+    function enableApply(btnId) {
+      const btn = document.getElementById(btnId);
+      if (btn) btn.disabled = false;
+      const badge = document.getElementById("syncStatusBadge");
+      badge.textContent = "Modified";
+      badge.style.background = "#b26a00";
+      badge.style.color = "#fff3cd";
+    }
+
+    function markSynchronized() {
+      const badge = document.getElementById("syncStatusBadge");
+      badge.textContent = "Synchronized";
+      badge.style.background = "#2e8540";
+      badge.style.color = "#7fff7f";
+    }
+
+    function toggleBurnMassFields() {
+      const checked = document.getElementById("chkDecMass").checked;
+      document.getElementById("selBurnTank").disabled = !checked;
+      document.getElementById("inpBurnIsp").disabled = !checked;
+      document.getElementById("inpBurnG").disabled = !checked;
+      enableApply("btnBurnApply");
+    }
+
+    function applyBurnChanges(closeAfter) {
+      const dv3 = parseFloat(document.getElementById("burnElem3").value) || 0.03395131871;
+      const newSma = 7510 + (dv3 / 0.03395131871) * 191.04611466414;
+      renderReportFileText(newSma);
+      document.getElementById("btnBurnApply").disabled = true;
+      markSynchronized();
+      logConsole(`ImpulsiveBurn1 updated: Element3 = ${dv3} km/s -> Post-maneuver SMA = ${newSma.toFixed(6)} km.`);
+      if (closeAfter) closeWindow("winImpulsiveBurn1");
+    }
+
+    function saveDialog(winId, name) {
+      markSynchronized();
+      logConsole(`${name} configuration saved and synchronized with set.script.`);
+      closeWindow(winId);
+    }
+
+    function saveMissionState() {
+      markSynchronized();
+      logConsole("File saved: C:\\Users\\USER\\Desktop\\Orbit-Rank\\set.script");
+    }
+
+    function logConsole(msg) {
+      const el = document.getElementById("consoleOutput");
+      el.textContent += `\n${msg}`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function runMissionSimulation() {
+      markSynchronized();
+      const el = document.getElementById("consoleOutput");
+      const runtime = (4.38 + Math.random() * 0.08).toFixed(3);
+      el.textContent = `Interpreter compiling set.script...\nPropagating Human & Alien spacecraft with DefaultProp...\nApplying Maneuver1 (ImpulsiveBurn1: dV = ${document.getElementById("burnElem3").value} km/s)...\nMission run completed.\n===> Total Run Time: ${runtime} seconds\n\n========================================`;
+      el.scrollTop = el.scrollHeight;
+      toggleOrbitAnimation(true);
+    }
+
+    function copyReportToClipboard() {
+      const text = document.getElementById("reportTextContent").textContent;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      logConsole("ReportFile1 data copied to clipboard.");
+    }
+
+    function toggleAnalysisModal(show) {
+      const modal = document.getElementById("analysisModal");
+      if (show) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function showAboutDialog() {
+      logConsole("NASA General Mission Analysis Tool (GMAT) Version R2026a — Pixel-Faithful Web Replica.");
+      toggleAnalysisModal(true);
+    }
+
+    function toggleFullscreenApp() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Menu Bar Dropdown Handling
+    function toggleTopMenu(e, itemEl) {
+      e.stopPropagation();
+      const wasActive = itemEl.classList.contains("active");
+      document.querySelectorAll(".menu-item.active").forEach(el => el.classList.remove("active"));
+      if (!wasActive) itemEl.classList.add("active");
+    }
+    window.addEventListener("click", () => {
+      document.querySelectorAll(".menu-item.active").forEach(el => el.classList.remove("active"));
+    });
+
+    // ========================================================================
+    // 7. CANVAS 1: 2D DEFAULT GROUND TRACK PLOT (Equirectangular Blue Marble)
+    // ========================================================================
+    let animProgress = 1.0; // 1.0 matches the exact completed state in screenshots
+    let isAnimating = false;
+    let animSpeedMultiplier = 1;
+
+    function drawGroundTrackPlot() {
+      const canvas = document.getElementById("groundTrackCanvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // 1. Deep Ocean Blue Marble Gradient
+      const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
+      oceanGrad.addColorStop(0, "#0d3b66");
+      oceanGrad.addColorStop(0.5, "#154c82");
+      oceanGrad.addColorStop(1, "#0a2e52");
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Helper to convert (lon, lat) -> (x, y)
+      const toXY = (lon, lat) => [
+        ((lon + 180) / 360) * w,
+        ((90 - lat) / 180) * h
+      ];
+
+      // 2. Continents Polygon Approximation (Natural Earth colors matching screenshot)
+      const drawContinent = (pts, fill, stroke) => {
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const [x, y] = toXY(p[0], p[1]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      };
+
+      // North America
+      drawContinent([[-165,65],[-130,70],[-80,68],[-60,50],[-80,25],[-95,18],[-105,20],[-122,37],[-140,60]], "#4e6e3a", "#3b542b");
+      // Greenland
+      drawContinent([[-55,60],[-20,65],[-18,80],[-52,81]], "#d8e2dc");
+      // South America
+      drawContinent([[-80,10],[-60,5],[-35,-6],[-42,-23],[-68,-54],[-75,-45],[-72,-18]], "#486b35", "#355226");
+      // Africa (With Sahara tan & central green matching screenshot!)
+      drawContinent([[-17,15],[-6,35],[10,37],[32,31],[50,11],[40,-10],[30,-34],[18,-34],[12,-15],[8,4],[-8,5]], "#7e7047", "#5a5032");
+      drawContinent([[-10,8],[30,8],[36,-12],[14,-14],[9,4]], "#466933");
+      // Eurasia
+      drawContinent([[-9,38],[0,50],[15,58],[30,70],[90,73],[170,66],[140,40],[120,23],[103,2],[96,16],[80,26],[73,8],[60,25],[48,30],[35,33],[26,40]], "#55753e", "#3d572c");
+      // Arabian & Central Asian Desert
+      drawContinent([[36,30],[56,24],[50,13],[40,16]], "#9c8554");
+      drawContinent([[65,42],[105,45],[95,32],[70,30]], "#8c7a4f");
+      // Australia
+      drawContinent([[114,-22],[130,-12],[145,-15],[153,-28],[145,-38],[130,-33],[115,-34]], "#7d5c38", "#574026");
+      // Antarctica
+      drawContinent([[-180,-74],[-120,-70],[-60,-65],[0,-70],[70,-68],[140,-67],[180,-72],[180,-89],[-180,-89]], "#bfd3e6");
+
+      // 3. Lat/Lon Grid Lines & Labels (-60, -30, 0, 30, 60)
+      ctx.strokeStyle = "rgba(180, 215, 255, 0.28)";
+      ctx.lineWidth = 0.7;
+      ctx.fillStyle = "rgba(210, 230, 250, 0.75)";
+      ctx.font = "8.5px Segoe UI, sans-serif";
+
+      [-60, -30, 0, 30, 60].forEach(lat => {
+        const [, y] = toXY(0, lat);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+        ctx.fillText(lat.toString(), 3, y - 2);
+      });
+
+      [-120, -60, 0, 60, 120].forEach(lon => {
+        const [x] = toXY(lon, 0);
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      });
+
+      // 4. Red Ground Track Trajectory & "Human" Label (Matching Screenshot 1 & 2!)
+      const [x1, y1] = toXY(-14, -4);
+      const [x2, y2] = toXY(36 * animProgress - 14 * (1 - animProgress), -3 * animProgress - 4 * (1 - animProgress));
+
+      ctx.strokeStyle = "#ff2222";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ff2222";
+      ctx.font = "9.5px Segoe UI, sans-serif";
+      ctx.fillText("Human", x2 + 2, y2 + 3);
+    }
+
+    // ========================================================================
+    // 8. CANVAS 2: 3D DEFAULT ORBIT VIEW (Earth Globe + Antarctica + Cyan X/Y Axes + Orbits)
+    // ========================================================================
+    let camYaw = 0.0;   // Interactive user rotation offset
+    let camPitch = 0.0;
+    let camZoom = 1.0;
+    let showAxes = true;
+    let orbitDrag = null;
+
+    function resetOrbitCamera() {
+      camYaw = 0.0;
+      camPitch = 0.0;
+      camZoom = 1.0;
+      drawOrbit3DView();
+    }
+
+    function toggleAxesVisibility() {
+      showAxes = !showAxes;
+      drawOrbit3DView();
+    }
+
+    function drawOrbit3DView() {
+      const canvas = document.getElementById("orbit3DCanvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // 1. Deep Space Starfield & Dark Blue-Black Background
+      const bgGrad = ctx.createRadialGradient(w * 0.55, h * 0.42, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+      bgGrad.addColorStop(0, "#000926");
+      bgGrad.addColorStop(0.6, "#000518");
+      bgGrad.addColorStop(1, "#00020c");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle stars
+      const starSeed = [
+        [0.08, 0.14], [0.15, 0.72], [0.22, 0.31], [0.29, 0.85], [0.37, 0.12],
+        [0.44, 0.65], [0.51, 0.91], [0.64, 0.18], [0.77, 0.79], [0.84, 0.25],
+        [0.91, 0.62], [0.12, 0.49], [0.48, 0.22], [0.73, 0.44], [0.88, 0.88]
+      ];
+      ctx.fillStyle = "rgba(200, 220, 255, 0.45)";
+      starSeed.forEach(([sx, sy]) => {
+        ctx.fillRect(sx * w, sy * h, 1.2, 1.2);
+      });
+
+      // Center of Earth in DefaultOrbitView (Slightly upper-right of center, matching Screenshots 1, 2, 3)
+      const cx = w * 0.615 + camYaw * 35;
+      const cy = h * 0.345 + camPitch * 35;
+      const baseR = Math.min(w, h) * 0.265 * camZoom;
+
+      // 2. Background Celestial Sphere Wireframe Rings & Spokes (Dark Blue Lines in Screenshots)
+      ctx.save();
+      ctx.strokeStyle = "rgba(22, 48, 128, 0.52)";
+      ctx.lineWidth = 0.8;
+
+      // Concentric celestial latitude circles centered near south celestial pole
+      [1.25, 1.85, 2.55, 3.35, 4.25].forEach(mult => {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, baseR * mult, baseR * mult * 0.88, -0.2 + camYaw * 0.2, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Radial celestial longitude spokes
+      for (let i = 0; i < 12; i++) {
+        const ang = (i * Math.PI) / 6 + 0.14 + camYaw * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * Math.max(w, h) * 1.3, cy + Math.sin(ang) * Math.max(w, h) * 1.3);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. 3D Coordinate Axes Lines & Shaded Cyan Arrows (X pointing down-right, Y pointing left)
+      if (showAxes) {
+        const xAngle = 1.39 + camYaw * 0.4; // ~80 deg (down-right)
+        const yAngle = 3.01 + camYaw * 0.4; // ~172 deg (left-down)
+
+        // Thin extension lines from center
+        ctx.strokeStyle = "#3ba1ff";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(xAngle) * baseR * 2.45, cy + Math.sin(xAngle) * baseR * 2.45);
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(yAngle) * baseR * 2.65, cy + Math.sin(yAngle) * baseR * 2.65);
+        ctx.stroke();
+
+        // Helper to draw 3D shaded cyan cylinder + cone arrow
+        const drawCyanAxisArrow = (angle, startDist, endDist, label) => {
+          const sx = cx + Math.cos(angle) * startDist;
+          const sy = cy + Math.sin(angle) * startDist;
+          const ex = cx + Math.cos(angle) * endDist;
+          const ey = cy + Math.sin(angle) * endDist;
+
+          const headLen = baseR * 0.28;
+          const bx = ex - Math.cos(angle) * headLen;
+          const by = ey - Math.sin(angle) * headLen;
+
+          const nx = -Math.sin(angle);
+          const ny = Math.cos(angle);
+          const shaftHalfW = Math.max(4, baseR * 0.055);
+          const headHalfW = Math.max(8, baseR * 0.115);
+
+          // Cylinder shaft with 3D metallic cyan gradient
+          const shaftGrad = ctx.createLinearGradient(
+            sx - nx * shaftHalfW, sy - ny * shaftHalfW,
+            sx + nx * shaftHalfW, sy + ny * shaftHalfW
+          );
+          shaftGrad.addColorStop(0, "#006978");
+          shaftGrad.addColorStop(0.35, "#4dd0e1");
+          shaftGrad.addColorStop(0.55, "#84ffff");
+          shaftGrad.addColorStop(1, "#004d5a");
+
+          ctx.beginPath();
+          ctx.moveTo(sx - nx * shaftHalfW, sy - ny * shaftHalfW);
+          ctx.lineTo(bx - nx * shaftHalfW, by - ny * shaftHalfW);
+          ctx.lineTo(bx + nx * shaftHalfW, by + ny * shaftHalfW);
+          ctx.lineTo(sx + nx * shaftHalfW, sy + ny * shaftHalfW);
+          ctx.closePath();
+          ctx.fillStyle = shaftGrad;
+          ctx.fill();
+
+          // Cone head with 3D cyan shading
+          const coneGrad = ctx.createLinearGradient(
+            bx - nx * headHalfW, by - ny * headHalfW,
+            bx + nx * headHalfW, by + ny * headHalfW
+          );
+          coneGrad.addColorStop(0, "#00acc1");
+          coneGrad.addColorStop(0.45, "#84ffff");
+          coneGrad.addColorStop(1, "#004d5a");
+
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(bx - nx * headHalfW, by - ny * headHalfW);
+          ctx.lineTo(bx + nx * headHalfW, by + ny * headHalfW);
+          ctx.closePath();
+          ctx.fillStyle = coneGrad;
+          ctx.fill();
+
+          // Axis Label (X / Y)
+          ctx.fillStyle = "#18ffff";
+          ctx.font = `${Math.max(11, Math.round(baseR * 0.13))}px Segoe UI, sans-serif`;
+          ctx.fillText(label, ex + Math.cos(angle) * 4 - 4, ey + Math.sin(angle) * 4 + 4);
+        };
+
+        drawCyanAxisArrow(xAngle, baseR * 1.52, baseR * 2.42, "X");
+        drawCyanAxisArrow(yAngle, baseR * 1.62, baseR * 2.65, "Y");
+      }
+
+      // 4. 3D Shaded Earth Globe (South Pole / Antarctica View matching Screenshots 1, 2, 3)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Deep ocean sphere gradient
+      const earthOcean = ctx.createRadialGradient(
+        cx + baseR * 0.18, cy - baseR * 0.15, baseR * 0.08,
+        cx, cy, baseR
+      );
+      earthOcean.addColorStop(0, "#1c6ca8");
+      earthOcean.addColorStop(0.45, "#0d4678");
+      earthOcean.addColorStop(0.82, "#062546");
+      earthOcean.addColorStop(1, "#021024");
+      ctx.fillStyle = earthOcean;
+      ctx.fillRect(cx - baseR, cy - baseR, baseR * 2, baseR * 2);
+
+      // Rotate inner globe features slightly with user drag
+      ctx.translate(cx, cy);
+      ctx.rotate(camYaw * 0.5);
+
+      // Subtle ocean bathymetry swirls
+      ctx.fillStyle = "rgba(45, 135, 195, 0.25)";
+      ctx.beginPath();
+      ctx.ellipse(-baseR * 0.2, -baseR * 0.1, baseR * 0.65, baseR * 0.45, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Australia / Indonesia limb on lower-left
+      ctx.fillStyle = "#4d5936";
+      ctx.beginPath();
+      ctx.moveTo(-baseR * 0.85, baseR * 0.22);
+      ctx.quadraticCurveTo(-baseR * 0.55, baseR * 0.15, -baseR * 0.42, baseR * 0.45);
+      ctx.quadraticCurveTo(-baseR * 0.55, baseR * 0.72, -baseR * 0.82, baseR * 0.58);
+      ctx.closePath();
+      ctx.fill();
+
+      // Southern Africa / Madagascar limb on lower-right
+      ctx.fillStyle = "#5c5338";
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.68, baseR * 0.18);
+      ctx.quadraticCurveTo(baseR * 0.52, baseR * 0.45, baseR * 0.35, baseR * 0.78);
+      ctx.lineTo(baseR * 0.78, baseR * 0.65);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bright White Antarctica Ice Cap (Upper-right center of globe, exact match to screenshot!)
+      ctx.shadowColor = "rgba(180, 225, 255, 0.6)";
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = "#f7fbff";
+      ctx.beginPath();
+      ctx.moveTo(baseR * 0.02, -baseR * 0.48);
+      ctx.bezierCurveTo(baseR * 0.38, -baseR * 0.52, baseR * 0.55, -baseR * 0.18, baseR * 0.44, baseR * 0.12);
+      ctx.bezierCurveTo(baseR * 0.36, baseR * 0.32, baseR * 0.05, baseR * 0.28, -baseR * 0.14, baseR * 0.12);
+      ctx.bezierCurveTo(-baseR * 0.28, -baseR * 0.05, -baseR * 0.22, -baseR * 0.42, baseR * 0.02, -baseR * 0.48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // 3D Spherical Terminator Shadow & Atmosphere Rim
+      const rimGrad = ctx.createRadialGradient(0, 0, baseR * 0.72, 0, 0, baseR);
+      rimGrad.addColorStop(0, "rgba(0,0,0,0)");
+      rimGrad.addColorStop(0.85, "rgba(0, 12, 32, 0.35)");
+      rimGrad.addColorStop(1, "rgba(80, 150, 220, 0.38)");
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // 5. Dual Orbital Trajectories (Red = Human, Green = Alien) around lower-left of Earth
+      // Arc from angle ~3.02 rad (left limb) to ~1.72 rad (bottom limb)
+      const startAng = 3.04 + camYaw * 0.3;
+      const endAng = 3.04 - 1.32 * animProgress + camYaw * 0.3;
+      const steps = 28;
+
+      // Green Trajectory (Alien - reference 7510 km orbit)
+      ctx.strokeStyle = "#1b8a3d";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const a = startAng + (endAng - startAng) * t;
+        const r = baseR * (1.13 + 0.04 * Math.sin(t * Math.PI));
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Red Trajectory (Human - raised 7701 km SMA orbit via Maneuver1..6)
+      ctx.strokeStyle = "#e52424";
+      ctx.lineWidth = 1.5;
+      const redPts = [];
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const a = startAng + (endAng - startAng) * t;
+        // Diverges outward as maneuvers raise SMA
+        const r = baseR * (1.13 + 0.04 * Math.sin(t * Math.PI) + 0.055 * Math.pow(t, 1.3));
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        redPts.push([px, py, t]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Draw Maneuver Tick Marks (+) along the trajectory
+      [4, 8, 12, 16, 20, 24, 28].forEach(idx => {
+        if (idx < redPts.length) {
+          const [mx, my] = redPts[idx];
+          ctx.strokeStyle = "#ff3333";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(mx - 2.5, my - 2.5);
+          ctx.lineTo(mx + 2.5, my + 2.5);
+          ctx.moveTo(mx + 2.5, my - 2.5);
+          ctx.lineTo(mx - 2.5, my + 2.5);
+          ctx.stroke();
+        }
+      });
+
+      // Spacecraft Labels "Human" & "Alien" at the initial orbital point
+      if (redPts.length > 0) {
+        const [hx, hy] = redPts[0];
+        ctx.font = "11px Segoe UI, sans-serif";
+        ctx.fillStyle = "#1b8a3d";
+        ctx.fillText("Alien", hx - 4, hy - 3);
+        ctx.fillStyle = "#e52424";
+        ctx.fillText("Human", hx - 8, hy - 1);
+      }
+
+      // 6. Bottom-Left Orange HUD Text (EarthMJ2000Eq & Epoch: 20 Oct 2026 00:22:23.927)
+      ctx.fillStyle = "#e67e22";
+      ctx.font = "11.5px Consolas, Courier New, monospace";
+      const totalSecs = (22 * 60 + 23.927) * animProgress;
+      const mins = String(Math.floor(totalSecs / 60)).padStart(2, "0");
+      const secs = (totalSecs % 60).toFixed(3).padStart(6, "0");
+      ctx.fillText("EarthMJ2000Eq", 6, h - 20);
+      ctx.fillText(`Epoch: 20 Oct 2026 00:${mins}:${secs}`, 6, h - 6);
+    }
+
+    // Interactive 3D Orbit Canvas Mouse Drag & Wheel Zoom
+    function initOrbitCanvasEvents() {
+      const canvas = document.getElementById("orbit3DCanvas");
+      canvas.addEventListener("mousedown", (e) => {
+        orbitDrag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch };
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!orbitDrag) return;
+        camYaw = orbitDrag.yaw + (e.clientX - orbitDrag.x) * 0.005;
+        camPitch = orbitDrag.pitch + (e.clientY - orbitDrag.y) * 0.005;
+        drawOrbit3DView();
+      });
+      window.addEventListener("mouseup", () => {
+        orbitDrag = null;
+      });
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        camZoom = Math.max(0.55, Math.min(2.2, camZoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+        drawOrbit3DView();
+      }, { passive: false });
+    }
+
+    // Animation Loop for Toolbar Play / Pause / Stop / Speed
+    function toggleOrbitAnimation(start) {
+      if (start) {
+        if (animProgress >= 0.99) animProgress = 0.02;
+        isAnimating = true;
+        requestAnimationFrame(stepOrbitAnimation);
+      } else {
+        isAnimating = false;
+      }
+    }
+
+    function stopOrbitAnimation() {
+      isAnimating = false;
+      animProgress = 1.0;
+      drawOrbit3DView();
+      drawGroundTrackPlot();
+    }
+
+    function changeAnimSpeed(factor) {
+      animSpeedMultiplier = Math.max(0.25, Math.min(8, animSpeedMultiplier * factor));
+      const badge = document.getElementById("orbitSpeedBadge");
+      if (badge) badge.textContent = Math.round(3600 * animSpeedMultiplier) + "x";
+    }
+
+    function stepOrbitAnimation() {
+      if (!isAnimating) return;
+      animProgress += 0.008 * animSpeedMultiplier;
+      if (animProgress >= 1.0) {
+        animProgress = 1.0;
+        isAnimating = false;
+      }
+      drawOrbit3DView();
+      drawGroundTrackPlot();
+      if (isAnimating) requestAnimationFrame(stepOrbitAnimation);
+    }
+
+    function resizeCanvases() {
+      drawGroundTrackPlot();
+      drawOrbit3DView();
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+
+    // Keyboard shortcuts F1 / F2 / F3 to jump between the 3 Screenshots
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "F1") { e.preventDefault(); applyScreenshotState(1); }
+      if (e.key === "F2") { e.preventDefault(); applyScreenshotState(2); }
+      if (e.key === "F3") { e.preventDefault(); applyScreenshotState(3); }
+      if (e.key === "F5") { e.preventDefault(); runMissionSimulation(); }
+    });
+
+    // ========================================================================
+    // INITIALIZE APPLICATION ON WINDOW LOAD
+    // ========================================================================
+    window.onload = function () {
+      populateTreeIcons();
+      renderReportFileText();
+      initOrbitCanvasEvents();
+      applyScreenshotState(1); // Start in Screenshot 1 layout with all dialogs interactive
+    };
+  </script>
+</body>
+</html>
