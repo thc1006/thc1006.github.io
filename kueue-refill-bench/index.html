@@ -441,12 +441,12 @@
     <h3>Limits of the comparison</h3>
     <ul class="limits">
       <li><strong>Shared host and few repeats.</strong> There are one to three included runs per mode. Four TAS-with-DRA runs were excluded for dropped workload events, leaving <code>tas-dra</code> with one refill timing run.</li>
-      <li><strong>Client throttling.</strong> Level-3 exports record 14,321 to 108,999 client waits over 50 ms per run. A scheduling cycle can include API calls and client-side waiting. Cycle duration is omitted because these exports cannot separate that waiting from scheduling work. A higher-QPS rerun would be needed to investigate cost per cycle.</li>
+      <li><strong>Client throttling.</strong> Level-3 exports record 14,321 to 108,999 client waits over 50 ms per run. A scheduling cycle can include API calls and client-side waiting. Cycle duration is omitted because these exports cannot separate that waiting from scheduling work. A rerun with higher <code>--qps</code> and <code>--burst</code> values would be needed to investigate cost per cycle.</li>
       <li><strong>Timestamp resolution.</strong> Waits use condition timestamps with one-second resolution; small percentage changes should be read alongside the seconds.</li>
       <li><strong>Custom workload.</strong> The preemption-heavy configuration was written for this evaluation and was reported as not independently reviewed.</li>
     </ul>
     <h3>Checks recorded in the exports</h3>
-    <p>The exports report exit code 0 for 74 of 74 runs, matching mode flags for 74, and all workloads admitted for 74.</p><p>The feature-gate metric is 0 in 27 of 27 refill records. Each level-3 refill run recorded at least 452 refills; the 7 FS-only log runs recorded 0 in total.</p>
+    <p>The exports report exit code 0 for 74 of 74 runs, matching mode flags for 74, and all workloads admitted for 74.</p><p>The <code>kueue_feature_enabled{name="FairSharingRefill"}</code> metric is 0 in 27 of 27 refill records. Each level-3 refill run recorded at least 452 refills; the 7 FS-only log runs recorded 0 in total.</p>
     <p>In the measured harness code, <a href="https://github.com/kubernetes-sigs/kueue/blob/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc/test/performance/scheduler/minimalkueue/main.go"><code>metrics.Register()</code> runs before the refill gate is set</a>. Registration records a snapshot of feature gates. The zero gate metric therefore does not establish that refill was disabled.</p>
     <p class="table-note">The CSV files contain exported check results. They do not include the original commands, complete logs or workload histories needed to repeat those checks independently. Setup details and mode order above are the recorded procedure.</p>
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="exclusions-caption">

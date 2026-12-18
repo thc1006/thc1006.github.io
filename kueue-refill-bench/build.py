@@ -250,7 +250,7 @@ def render_tokens(runs, waits, budgets):
     if all(status(g) == 'Separate' for g in preemption_groups):
         extra_summary += ' The observed preemption ranges were separate in both comparisons.'
     checks = f'<p>The exports report exit code 0 for {sum(r["exit_code"] == "0" for r in runs)} of {len(runs)} runs, matching mode flags for {sum(r["flags_match"] == "yes" for r in runs)}, and all workloads admitted for {sum(r["all_admitted"] == "yes" for r in runs)}.</p>'
-    checks += f'<p>The feature-gate metric is 0 in {sum(r["refill_gate_metric"] == "0" for r in refill_runs)} of {len(refill_runs)} refill records. Each level-3 refill run recorded at least {min(int(b["refills"]) for b in budgets):,} refills; the {len(budgets)} FS-only log runs recorded {sum(int(b["fs_only_refills"]) for b in budgets):,} in total.</p>'
+    checks += f'<p>The <code>kueue_feature_enabled{{name="FairSharingRefill"}}</code> metric is 0 in {sum(r["refill_gate_metric"] == "0" for r in refill_runs)} of {len(refill_runs)} refill records. Each level-3 refill run recorded at least {min(int(b["refills"]) for b in budgets):,} refills; the {len(budgets)} FS-only log runs recorded {sum(int(b["fs_only_refills"]) for b in budgets):,} in total.</p>'
     wait_counts = [int(r['client_waits_over_50ms']) for r in log_runs]
     return {
         'SUMMARY': '<p>' + cycle_summary + ' ' + afs_summary + '</p>\n<p>' + extra_summary + '</p>',
