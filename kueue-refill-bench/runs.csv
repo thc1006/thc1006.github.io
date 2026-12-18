@@ -1,0 +1,75 @@
+run,config,round,mode,log_level,cpu_profile,use,excluded_because,exit_code,flags_match,all_admitted,client_waits_over_50ms,refill_gate_metric,dropped_events,cpu_s,wall_s,max_rss_mb,cycles,preempted,cq_usage_pct
+preempt-C-fs,preemption-heavy (ours),C,FS only,3,no,no,level-3 count run,0,yes,yes,14321,0,0,40.6,199.0,341,907,175,85.1
+preempt-C-refill,preemption-heavy (ours),C,FS + refill,3,no,no,level-3 count run,0,yes,yes,15714,0,0,42.2,191.6,349,472,135,85.8
+preempt-R1-off,preemption-heavy (ours),R1,FS off,2,no,yes,,0,yes,yes,,0,0,36.6,212.5,330,1111,342,87.4
+preempt-R1-fs,preemption-heavy (ours),R1,FS only,2,no,yes,,0,yes,yes,,0,0,38.2,190.1,351,713,201,87.2
+preempt-R1-refill,preemption-heavy (ours),R1,FS + refill,2,no,yes,,0,yes,yes,,0,0,39.1,190.0,343,451,88,86.7
+preempt-R2-off,preemption-heavy (ours),R2,FS off,2,no,yes,,0,yes,yes,,0,0,39.1,201.1,359,935,299,84.8
+preempt-R2-fs,preemption-heavy (ours),R2,FS only,2,no,yes,,0,yes,yes,,0,0,37.6,208.1,333,960,274,83.8
+preempt-R2-refill,preemption-heavy (ours),R2,FS + refill,2,no,yes,,0,yes,yes,,0,0,38.2,188.8,347,478,104,86.7
+preempt-R3-off,preemption-heavy (ours),R3,FS off,2,yes,no,CPU-profiled round,0,yes,yes,,0,0,38.5,196.8,357,771,251,85.4
+preempt-R3-fs,preemption-heavy (ours),R3,FS only,2,yes,no,CPU-profiled round,0,yes,yes,,0,0,35.2,207.3,337,916,168,88.2
+preempt-R3-refill,preemption-heavy (ours),R3,FS + refill,2,yes,no,CPU-profiled round,0,yes,yes,,0,0,38.6,189.3,358,453,67,86.4
+baseline-A-off,baseline,A,FS off,2,no,yes,,0,yes,yes,,0,0,82.6,356.7,688,747,25,55.8
+baseline-A-fs,baseline,A,FS only,2,no,yes,,0,yes,yes,,0,0,83.6,352.1,699,741,0,56.6
+baseline-A-refill,baseline,A,FS + refill,2,no,yes,,0,yes,yes,,0,0,82.3,347.0,699,589,14,56.4
+baseline-B-off,baseline,B,FS off,2,no,yes,,0,yes,yes,,0,0,83.6,356.5,683,734,10,55.9
+baseline-B-fs,baseline,B,FS only,2,no,yes,,0,yes,yes,,0,0,84.6,352.1,707,721,6,56.2
+baseline-B-refill,baseline,B,FS + refill,2,no,yes,,0,yes,yes,,0,0,82.5,346.3,697,603,7,55.5
+baseline-C-fs,baseline,C,FS only,3,no,no,level-3 count run,0,yes,yes,32268,0,0,91.5,349.8,722,706,6,55.7
+baseline-C-refill,baseline,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,32061,0,0,89.9,345.0,712,592,10,55.2
+baseline-R3-off,baseline,R3,FS off,2,no,yes,,0,yes,yes,,0,0,82.3,352.5,696,742,6,55.6
+baseline-R3-fs,baseline,R3,FS only,2,no,yes,,0,yes,yes,,0,0,83.5,352.8,706,745,8,56.6
+baseline-R3-refill,baseline,R3,FS + refill,2,no,yes,,0,yes,yes,,0,0,83.3,346.9,687,608,9,56.0
+afs-C-fs,afs,C,FS only,3,no,no,level-3 count run,0,yes,yes,21559,0,0,82.0,236.2,513,736,70,61.7
+afs-C-refill,afs,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,21834,0,0,88.1,244.3,502,587,42,59.3
+afs-R1-off,afs,R1,FS off,2,no,yes,,0,yes,yes,,0,0,78.5,244.5,548,731,184,60.3
+afs-R1-fs,afs,R1,FS only,2,no,yes,,0,yes,yes,,0,0,76.8,235.1,534,714,76,61.6
+afs-R1-refill,afs,R1,FS + refill,2,no,yes,,0,yes,yes,,0,0,82.2,243.3,502,581,29,59.4
+afs-R2-off,afs,R2,FS off,2,no,yes,,0,yes,yes,,0,0,78.0,243.9,526,720,198,60.8
+afs-R2-fs,afs,R2,FS only,2,no,yes,,0,yes,yes,,0,0,77.1,238.9,524,702,86,60.5
+afs-R2-refill,afs,R2,FS + refill,2,no,yes,,0,yes,yes,,0,0,80.8,243.8,532,580,42,60.1
+afs-R3-off,afs,R3,FS off,2,no,yes,,0,yes,yes,,0,0,75.4,237.6,524,730,130,61.0
+afs-R3-fs,afs,R3,FS only,2,no,yes,,0,yes,yes,,0,0,74.8,235.4,542,718,70,61.5
+afs-R3-refill,afs,R3,FS + refill,2,no,yes,,0,yes,yes,,0,0,82.4,243.7,526,578,26,59.7
+tas-C-fs,tas,C,FS only,3,no,no,level-3 count run,0,yes,yes,33731,0,0,120.0,383.2,763,721,171,60.8
+tas-C-refill,tas,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,33407,0,0,119.0,377.6,785,582,144,59.9
+tas-R1-off,tas,R1,FS off,2,no,yes,,0,yes,yes,,0,0,106.7,380.7,745,715,133,62.0
+tas-R1-fs,tas,R1,FS only,2,no,yes,,0,yes,yes,,0,0,110.1,382.3,751,721,146,60.6
+tas-R1-refill,tas,R1,FS + refill,2,no,yes,,0,yes,yes,,0,0,112.5,376.8,784,631,146,59.8
+tas-R2-off,tas,R2,FS off,2,no,yes,,0,yes,yes,,0,0,107.7,380.0,741,733,138,61.7
+tas-R2-fs,tas,R2,FS only,2,no,yes,,0,yes,yes,,0,0,113.3,381.4,737,742,150,61.8
+tas-R2-refill,tas,R2,FS + refill,2,no,yes,,0,yes,yes,,0,0,111.0,375.7,765,598,132,59.7
+tas-R3-off,tas,R3,FS off,2,yes,no,CPU-profiled round,0,yes,yes,,0,0,107.7,379.0,761,713,132,60.9
+tas-R3-fs,tas,R3,FS only,2,yes,no,CPU-profiled round,0,yes,yes,,0,0,111.5,378.4,785,696,252,61.5
+tas-R3-refill,tas,R3,FS + refill,2,yes,no,CPU-profiled round,0,yes,yes,,0,0,112.2,375.7,796,599,153,59.4
+tasdra-C-fs,tas-dra,C,FS only,3,no,no,level-3 count run,0,yes,yes,32834,0,0,185.2,389.8,811,681,139,60.3
+tasdra-C-refill,tas-dra,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,32406,0,0,180.2,379.1,815,545,87,58.1
+tasdra-R1-off,tas-dra,R1,FS off,2,no,no,runner dropped 346 events,0,yes,yes,,0,346,172.2,388.4,801,685,112,60.6
+tasdra-R1-fs,tas-dra,R1,FS only,2,no,yes,,0,yes,yes,,0,0,175.6,389.1,828,697,104,59.7
+tasdra-R1-refill,tas-dra,R1,FS + refill,2,no,no,runner dropped 100 events,0,yes,yes,,0,100,167.9,382.5,842,546,199,56.2
+tasdra-R2-off,tas-dra,R2,FS off,2,no,yes,,0,yes,yes,,0,0,168.5,381.8,828,671,96,60.2
+tasdra-R2-fs,tas-dra,R2,FS only,2,no,yes,,0,yes,yes,,0,0,178.5,392.3,835,680,112,59.6
+tasdra-R2-refill,tas-dra,R2,FS + refill,2,no,no,runner dropped 269 events,0,yes,yes,,0,269,171.8,382.2,823,557,122,55.4
+tasdra-R3-off,tas-dra,R3,FS off,2,no,yes,,0,yes,yes,,0,0,170.6,389.5,830,665,131,60.6
+tasdra-R3-fs,tas-dra,R3,FS only,2,no,yes,,0,yes,yes,,0,0,176.6,390.3,824,685,127,59.8
+tasdra-R3-refill,tas-dra,R3,FS + refill,2,no,yes,,0,yes,yes,,0,0,169.1,379.9,827,541,73,56.6
+tasdraattr-C-fs,tas-dra-attributes,C,FS only,3,no,no,level-3 count run,0,yes,yes,33181,0,0,201.3,390.3,875,678,151,59.2
+tasdraattr-C-refill,tas-dra-attributes,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,32388,0,0,192.6,381.1,875,553,130,56.3
+tasdraattr-R1-off,tas-dra-attributes,R1,FS off,2,no,yes,,0,yes,yes,,0,0,184.1,382.2,902,652,129,60.1
+tasdraattr-R1-fs,tas-dra-attributes,R1,FS only,2,no,yes,,0,yes,yes,,0,0,190.8,389.4,884,677,123,60.3
+tasdraattr-R1-refill,tas-dra-attributes,R1,FS + refill,2,no,yes,,0,yes,yes,,0,0,181.8,380.8,870,550,91,56.8
+tasdraattr-R2-off,tas-dra-attributes,R2,FS off,2,no,yes,,0,yes,yes,,0,0,189.6,388.9,866,677,110,60.6
+tasdraattr-R2-fs,tas-dra-attributes,R2,FS only,2,no,yes,,0,yes,yes,,0,0,187.4,381.2,869,664,104,60.9
+tasdraattr-R2-refill,tas-dra-attributes,R2,FS + refill,2,no,yes,,0,yes,yes,,0,0,181.8,384.1,863,540,124,55.8
+tasdraattr-R3-off,tas-dra-attributes,R3,FS off,2,no,yes,,0,yes,yes,,0,0,185.1,387.2,871,677,100,60.5
+tasdraattr-R3-fs,tas-dra-attributes,R3,FS only,2,no,yes,,0,yes,yes,,0,0,191.9,390.5,886,676,149,60.1
+tasdraattr-R3-refill,tas-dra-attributes,R3,FS + refill,2,no,no,runner dropped 321 events,0,yes,yes,,0,321,182.0,382.5,885,540,147,55.8
+large-C-fs,large-scale,C,FS only,3,no,no,level-3 count run,0,yes,yes,108999,0,0,534.1,1171.9,2812,289,925,32.8
+large-C-refill,large-scale,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,104769,0,0,511.4,1095.1,2810,155,391,37.3
+large-R1-off,large-scale,R1,FS off,2,no,yes,,0,yes,yes,,0,0,481.2,1198.9,2551,301,958,34.2
+large-R1-fs,large-scale,R1,FS only,2,no,yes,,0,yes,yes,,0,0,509.2,1171.2,2722,341,972,32.7
+large-R1-refill,large-scale,R1,FS + refill,2,no,yes,,0,yes,yes,,0,0,494.1,1119.4,2888,184,868,32.0
+large-R2-off,large-scale,R2,FS off,2,no,yes,,0,yes,yes,,0,0,501.4,1214.0,2628,405,1685,32.1
+large-R2-fs,large-scale,R2,FS only,2,no,yes,,0,yes,yes,,0,0,522.3,1174.0,2756,229,885,32.0
+large-R2-refill,large-scale,R2,FS + refill,2,no,yes,,0,yes,yes,,0,0,497.1,1131.7,2790,198,1086,32.4

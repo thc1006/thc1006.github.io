@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kueue FairSharingRefill benchmark</title>
+<meta name="description" content="FairSharingRefill on the Kueue scheduler performance harness from kubernetes-sigs/kueue#21399: 74 runs over 7 configs.">
+<style>
+:root { --bg: #fbfbf9; --fg: #1d2125; --muted: #5d6670; --line: #d9dde1; --panel: #f1f3f4; --accent: #1f5fae;
+  --off: #8a939c; --fs: #1f5fae; --rf: #c4581d; --ok: #2c7a3f; --no: #8a939c;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15181b; --fg: #e4e7ea; --muted: #9aa3ab; --line: #343a40; --panel: #1d2125; --accent: #7fb0ec;
+  --off: #8a939c; --fs: #7fb0ec; --rf: #f0935a; --ok: #6cc486; --no: #8a939c; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--sans); }
+main { max-width: 960px; margin: 0 auto; padding: 32px max(16px, env(safe-area-inset-left, 0px)) 64px; }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 1.25rem; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin: 28px 0 6px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); margin: 0 0 20px; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: 0.88em; }
+dl.setup { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; padding: 14px 16px; background: var(--panel); border-radius: 6px; }
+dl.setup dt { color: var(--muted); }
+dl.setup dd { margin: 0; min-width: 0; }
+.findings li { margin-bottom: 8px; }
+.tag { display: inline-block; font-size: 0.78rem; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.9rem; min-width: 640px; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--fg); }
+td.yes { color: var(--ok); font-weight: 600; }
+td.no { color: var(--no); }
+svg { width: 100%; height: auto; display: block; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .grid.zero { stroke: var(--muted); }
+svg .tick, svg .rowlabel { fill: var(--muted); font: 12px var(--sans); }
+svg .rowlabel { fill: var(--fg); }
+.d-off { fill: none; stroke: var(--off); stroke-width: 1.5; }
+.d-fs { fill: var(--fs); }
+.d-rf { fill: var(--rf); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.9rem; color: var(--muted); margin: 6px 0; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.legend .l-off::before { border: 1.5px solid var(--off); }
+.legend .l-fs::before { background: var(--fs); }
+.legend .l-rf::before { background: var(--rf); }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--accent); }
+pre { background: var(--panel); padding: 12px; border-radius: 6px; overflow-x: auto; }
+footer { margin-top: 48px; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>FairSharingRefill on the Kueue scheduler performance harness</h1>
+<p class="lede">Fair Sharing with and without the <code>FairSharingRefill</code> feature gate, measured with the harness flags from <a href="https://github.com/kubernetes-sigs/kueue/pull/21399">kubernetes-sigs/kueue#21399</a>. Related to the item "Validate scheduling cost on preemption-heavy and topology-aware workloads" in <a href="https://github.com/kubernetes-sigs/kueue/issues/21055">#21055</a>. Runs from 2026-12-18 and 12-19.</p>
+<dl class="setup"><dt>Code</dt><dd>#21399 at <code>8549fc3aa</code>, merged with main <code>71dbd206e</code>; one build for every run</dd><dt>Configs</dt><dd>six from <code>test/performance/scheduler/configs</code>, and one preemption-heavy config of our own (below)</dd><dt>Modes</dt><dd>Fair Sharing off, Fair Sharing only, Fair Sharing with refill (refill budget 8 per cycle, the default)</dd><dt>Runs</dt><dd>74 in total; 50 timing runs are compared below</dd><dt>Host</dt><dd>4 cores, 23 GB, shared with another Kubernetes control plane</dd></dl>
+<h2>Findings</h2>
+<p>Refill only runs under Fair Sharing, so it is compared with Fair Sharing alone. A difference is marked <b>consistent</b> when both modes have at least two runs and every refill run falls outside the range of the Fair Sharing runs. With two or three runs per mode, that is a weak test.</p>
+<ol class="findings">
+<li>Refill cut the number of scheduling cycles in every config, by 16% to 44%. The change is consistent in 6 of 7 configs; tas-dra has too few runs to tell.</li>
+<li>The budget of 8 refills per cycle was used up in 76% to 95% of the cycles that refilled anything (one log run per config).</li>
+<li>minimalkueue CPU changed by at most 4.4% in either direction in six configs. With Admission Fair Sharing (<code>afs</code>) it rose 7.3% (consistent).</li>
+<li>Preemptions fell in preemption-heavy (-60%) and afs (-58%), both consistent. In the other configs the runs overlap or are too few.</li>
+<li>90th percentile wait to admission, consistent changes only. Shorter: preemption-heavy mid -12%, afs large -29%, afs medium -10%, tas small-required-rack -2%, large-scale large -19%, large-scale medium -14%, large-scale small -5%. Longer: baseline medium +3%, afs small +3%, tas large-preferred-rack +4%, tas large-required-rack +5%, tas-dra-attributes large-balanced-rack +7%, tas-dra-attributes large-preferred-rack +9%, tas-dra-attributes large-required-rack +5%.</li>
+<li>ClusterQueue usage as the harness reports it was lower with refill in afs (-2.4%), tas (-2.4%), tas-dra-attributes (-6.8%). We haven't looked into why.</li>
+</ol>
+<h2>Spread of the runs</h2>
+<p>Each dot is one timing run, as the difference from the mean of that config's Fair Sharing runs.</p>
+<div class="legend"><span class="l-off">FS off</span><span class="l-fs">FS only</span><span class="l-rf">FS + refill</span></div>
+<h3>Scheduling cycles</h3>
+<svg viewBox="0 0 700 274" role="img" aria-label="Scheduling cycles per run relative to the Fair Sharing mean"><line class="grid" x1="170.0" x2="170.0" y1="26" y2="248"/><text class="tick" x="170.0" y="264" text-anchor="middle">-80%</text><line class="grid" x1="242.9" x2="242.9" y1="26" y2="248"/><text class="tick" x="242.9" y="264" text-anchor="middle">-60%</text><line class="grid" x1="315.7" x2="315.7" y1="26" y2="248"/><text class="tick" x="315.7" y="264" text-anchor="middle">-40%</text><line class="grid" x1="388.6" x2="388.6" y1="26" y2="248"/><text class="tick" x="388.6" y="264" text-anchor="middle">-20%</text><line class="grid zero" x1="461.4" x2="461.4" y1="26" y2="248"/><text class="tick" x="461.4" y="264" text-anchor="middle">0%</text><line class="grid" x1="534.3" x2="534.3" y1="26" y2="248"/><text class="tick" x="534.3" y="264" text-anchor="middle">+20%</text><line class="grid" x1="607.1" x2="607.1" y1="26" y2="248"/><text class="tick" x="607.1" y="264" text-anchor="middle">+40%</text><line class="grid" x1="680.0" x2="680.0" y1="26" y2="248"/><text class="tick" x="680.0" y="264" text-anchor="middle">+60%</text><text class="rowlabel" x="160" y="53.0" text-anchor="end">preemption-heavy (ours)</text><circle class="d-off" cx="581.0" cy="42.0" r="4.5"><title>preemption-heavy (ours), FS off: +32.8%</title></circle><circle class="d-off" cx="504.3" cy="42.0" r="4.5"><title>preemption-heavy (ours), FS off: +11.8%</title></circle><circle class="d-fs" cx="407.6" cy="49.0" r="4.5"><title>preemption-heavy (ours), FS only: -14.8%</title></circle><circle class="d-fs" cx="515.2" cy="49.0" r="4.5"><title>preemption-heavy (ours), FS only: +14.8%</title></circle><circle class="d-rf" cx="293.5" cy="56.0" r="4.5"><title>preemption-heavy (ours), FS + refill: -46.1%</title></circle><circle class="d-rf" cx="305.3" cy="56.0" r="4.5"><title>preemption-heavy (ours), FS + refill: -42.9%</title></circle><text class="rowlabel" x="160" y="83.0" text-anchor="end">baseline</text><circle class="d-off" cx="467.0" cy="72.0" r="4.5"><title>baseline, FS off: +1.5%</title></circle><circle class="d-off" cx="460.6" cy="72.0" r="4.5"><title>baseline, FS off: -0.2%</title></circle><circle class="d-off" cx="464.6" cy="72.0" r="4.5"><title>baseline, FS off: +0.9%</title></circle><circle class="d-fs" cx="464.1" cy="79.0" r="4.5"><title>baseline, FS only: +0.7%</title></circle><circle class="d-fs" cx="454.2" cy="79.0" r="4.5"><title>baseline, FS only: -2.0%</title></circle><circle class="d-fs" cx="466.1" cy="79.0" r="4.5"><title>baseline, FS only: +1.3%</title></circle><circle class="d-rf" cx="388.8" cy="86.0" r="4.5"><title>baseline, FS + refill: -19.9%</title></circle><circle class="d-rf" cx="395.7" cy="86.0" r="4.5"><title>baseline, FS + refill: -18.0%</title></circle><circle class="d-rf" cx="398.2" cy="86.0" r="4.5"><title>baseline, FS + refill: -17.4%</title></circle><text class="rowlabel" x="160" y="113.0" text-anchor="end">afs</text><circle class="d-off" cx="471.5" cy="102.0" r="4.5"><title>afs, FS off: +2.8%</title></circle><circle class="d-off" cx="465.9" cy="102.0" r="4.5"><title>afs, FS off: +1.2%</title></circle><circle class="d-off" cx="471.0" cy="102.0" r="4.5"><title>afs, FS off: +2.6%</title></circle><circle class="d-fs" cx="462.8" cy="109.0" r="4.5"><title>afs, FS only: +0.4%</title></circle><circle class="d-fs" cx="456.6" cy="109.0" r="4.5"><title>afs, FS only: -1.3%</title></circle><circle class="d-fs" cx="464.8" cy="109.0" r="4.5"><title>afs, FS only: +0.9%</title></circle><circle class="d-rf" cx="394.7" cy="116.0" r="4.5"><title>afs, FS + refill: -18.3%</title></circle><circle class="d-rf" cx="394.2" cy="116.0" r="4.5"><title>afs, FS + refill: -18.5%</title></circle><circle class="d-rf" cx="393.1" cy="116.0" r="4.5"><title>afs, FS + refill: -18.7%</title></circle><text class="rowlabel" x="160" y="143.0" text-anchor="end">tas</text><circle class="d-off" cx="453.2" cy="132.0" r="4.5"><title>tas, FS off: -2.3%</title></circle><circle class="d-off" cx="462.2" cy="132.0" r="4.5"><title>tas, FS off: +0.2%</title></circle><circle class="d-fs" cx="456.2" cy="139.0" r="4.5"><title>tas, FS only: -1.4%</title></circle><circle class="d-fs" cx="466.7" cy="139.0" r="4.5"><title>tas, FS only: +1.4%</title></circle><circle class="d-rf" cx="411.4" cy="146.0" r="4.5"><title>tas, FS + refill: -13.7%</title></circle><circle class="d-rf" cx="394.9" cy="146.0" r="4.5"><title>tas, FS + refill: -18.3%</title></circle><text class="rowlabel" x="160" y="173.0" text-anchor="end">tas-dra</text><circle class="d-off" cx="452.8" cy="162.0" r="4.5"><title>tas-dra, FS off: -2.4%</title></circle><circle class="d-off" cx="449.6" cy="162.0" r="4.5"><title>tas-dra, FS off: -3.2%</title></circle><circle class="d-fs" cx="466.6" cy="169.0" r="4.5"><title>tas-dra, FS only: +1.4%</title></circle><circle class="d-fs" cx="457.5" cy="169.0" r="4.5"><title>tas-dra, FS only: -1.1%</title></circle><circle class="d-fs" cx="460.2" cy="169.0" r="4.5"><title>tas-dra, FS only: -0.3%</title></circle><circle class="d-rf" cx="383.9" cy="176.0" r="4.5"><title>tas-dra, FS + refill: -21.3%</title></circle><text class="rowlabel" x="160" y="203.0" text-anchor="end">tas-dra-attributes</text><circle class="d-off" cx="450.4" cy="192.0" r="4.5"><title>tas-dra-attributes, FS off: -3.0%</title></circle><circle class="d-off" cx="464.0" cy="192.0" r="4.5"><title>tas-dra-attributes, FS off: +0.7%</title></circle><circle class="d-off" cx="464.0" cy="192.0" r="4.5"><title>tas-dra-attributes, FS off: +0.7%</title></circle><circle class="d-fs" cx="464.0" cy="199.0" r="4.5"><title>tas-dra-attributes, FS only: +0.7%</title></circle><circle class="d-fs" cx="456.9" cy="199.0" r="4.5"><title>tas-dra-attributes, FS only: -1.2%</title></circle><circle class="d-fs" cx="463.4" cy="199.0" r="4.5"><title>tas-dra-attributes, FS only: +0.5%</title></circle><circle class="d-rf" cx="395.1" cy="206.0" r="4.5"><title>tas-dra-attributes, FS + refill: -18.2%</title></circle><circle class="d-rf" cx="389.7" cy="206.0" r="4.5"><title>tas-dra-attributes, FS + refill: -19.7%</title></circle><text class="rowlabel" x="160" y="233.0" text-anchor="end">large-scale</text><circle class="d-off" cx="481.9" cy="222.0" r="4.5"><title>large-scale, FS off: +5.6%</title></circle><circle class="d-off" cx="614.8" cy="222.0" r="4.5"><title>large-scale, FS off: +42.1%</title></circle><circle class="d-fs" cx="533.0" cy="229.0" r="4.5"><title>large-scale, FS only: +19.6%</title></circle><circle class="d-fs" cx="389.8" cy="229.0" r="4.5"><title>large-scale, FS only: -19.6%</title></circle><circle class="d-rf" cx="332.3" cy="236.0" r="4.5"><title>large-scale, FS + refill: -35.4%</title></circle><circle class="d-rf" cx="350.2" cy="236.0" r="4.5"><title>large-scale, FS + refill: -30.5%</title></circle></svg>
+<h3>minimalkueue CPU</h3>
+<svg viewBox="0 0 700 274" role="img" aria-label="minimalkueue CPU per run relative to the Fair Sharing mean"><line class="grid" x1="170.0" x2="170.0" y1="26" y2="248"/><text class="tick" x="170.0" y="264" text-anchor="middle">-20%</text><line class="grid" x1="340.0" x2="340.0" y1="26" y2="248"/><text class="tick" x="340.0" y="264" text-anchor="middle">-10%</text><line class="grid zero" x1="510.0" x2="510.0" y1="26" y2="248"/><text class="tick" x="510.0" y="264" text-anchor="middle">0%</text><line class="grid" x1="680.0" x2="680.0" y1="26" y2="248"/><text class="tick" x="680.0" y="264" text-anchor="middle">+10%</text><text class="rowlabel" x="160" y="53.0" text-anchor="end">preemption-heavy (ours)</text><circle class="d-off" cx="451.7" cy="42.0" r="4.5"><title>preemption-heavy (ours), FS off: -3.4%</title></circle><circle class="d-off" cx="563.8" cy="42.0" r="4.5"><title>preemption-heavy (ours), FS off: +3.2%</title></circle><circle class="d-fs" cx="523.5" cy="49.0" r="4.5"><title>preemption-heavy (ours), FS only: +0.8%</title></circle><circle class="d-fs" cx="496.5" cy="49.0" r="4.5"><title>preemption-heavy (ours), FS only: -0.8%</title></circle><circle class="d-rf" cx="563.8" cy="56.0" r="4.5"><title>preemption-heavy (ours), FS + refill: +3.2%</title></circle><circle class="d-rf" cx="523.5" cy="56.0" r="4.5"><title>preemption-heavy (ours), FS + refill: +0.8%</title></circle><text class="rowlabel" x="160" y="83.0" text-anchor="end">baseline</text><circle class="d-off" cx="483.7" cy="72.0" r="4.5"><title>baseline, FS off: -1.5%</title></circle><circle class="d-off" cx="503.9" cy="72.0" r="4.5"><title>baseline, FS off: -0.4%</title></circle><circle class="d-off" cx="477.6" cy="72.0" r="4.5"><title>baseline, FS off: -1.9%</title></circle><circle class="d-fs" cx="503.9" cy="79.0" r="4.5"><title>baseline, FS only: -0.4%</title></circle><circle class="d-fs" cx="524.2" cy="79.0" r="4.5"><title>baseline, FS only: +0.8%</title></circle><circle class="d-fs" cx="501.9" cy="79.0" r="4.5"><title>baseline, FS only: -0.5%</title></circle><circle class="d-rf" cx="477.6" cy="86.0" r="4.5"><title>baseline, FS + refill: -1.9%</title></circle><circle class="d-rf" cx="481.6" cy="86.0" r="4.5"><title>baseline, FS + refill: -1.7%</title></circle><circle class="d-rf" cx="497.8" cy="86.0" r="4.5"><title>baseline, FS + refill: -0.7%</title></circle><text class="rowlabel" x="160" y="113.0" text-anchor="end">afs</text><circle class="d-off" cx="560.5" cy="102.0" r="4.5"><title>afs, FS off: +3.0%</title></circle><circle class="d-off" cx="549.4" cy="102.0" r="4.5"><title>afs, FS off: +2.3%</title></circle><circle class="d-off" cx="491.4" cy="102.0" r="4.5"><title>afs, FS off: -1.1%</title></circle><circle class="d-fs" cx="522.6" cy="109.0" r="4.5"><title>afs, FS only: +0.7%</title></circle><circle class="d-fs" cx="529.3" cy="109.0" r="4.5"><title>afs, FS only: +1.1%</title></circle><circle class="d-fs" cx="478.0" cy="109.0" r="4.5"><title>afs, FS only: -1.9%</title></circle><circle class="d-rf" cx="643.1" cy="116.0" r="4.5"><title>afs, FS + refill: +7.8%</title></circle><circle class="d-rf" cx="611.8" cy="116.0" r="4.5"><title>afs, FS + refill: +6.0%</title></circle><circle class="d-rf" cx="647.5" cy="116.0" r="4.5"><title>afs, FS + refill: +8.1%</title></circle><text class="rowlabel" x="160" y="143.0" text-anchor="end">tas</text><circle class="d-off" cx="433.9" cy="132.0" r="4.5"><title>tas, FS off: -4.5%</title></circle><circle class="d-off" cx="449.1" cy="132.0" r="4.5"><title>tas, FS off: -3.6%</title></circle><circle class="d-fs" cx="485.6" cy="139.0" r="4.5"><title>tas, FS only: -1.4%</title></circle><circle class="d-fs" cx="534.4" cy="139.0" r="4.5"><title>tas, FS only: +1.4%</title></circle><circle class="d-rf" cx="522.2" cy="146.0" r="4.5"><title>tas, FS + refill: +0.7%</title></circle><circle class="d-rf" cx="499.3" cy="146.0" r="4.5"><title>tas, FS + refill: -0.6%</title></circle><text class="rowlabel" x="160" y="173.0" text-anchor="end">tas-dra</text><circle class="d-off" cx="429.3" cy="162.0" r="4.5"><title>tas-dra, FS off: -4.7%</title></circle><circle class="d-off" cx="449.5" cy="162.0" r="4.5"><title>tas-dra, FS off: -3.6%</title></circle><circle class="d-fs" cx="497.5" cy="169.0" r="4.5"><title>tas-dra, FS only: -0.7%</title></circle><circle class="d-fs" cx="525.4" cy="169.0" r="4.5"><title>tas-dra, FS only: +0.9%</title></circle><circle class="d-fs" cx="507.1" cy="169.0" r="4.5"><title>tas-dra, FS only: -0.2%</title></circle><circle class="d-rf" cx="435.0" cy="176.0" r="4.5"><title>tas-dra, FS + refill: -4.4%</title></circle><text class="rowlabel" x="160" y="203.0" text-anchor="end">tas-dra-attributes</text><circle class="d-off" cx="456.9" cy="192.0" r="4.5"><title>tas-dra-attributes, FS off: -3.1%</title></circle><circle class="d-off" cx="506.1" cy="192.0" r="4.5"><title>tas-dra-attributes, FS off: -0.2%</title></circle><circle class="d-off" cx="465.9" cy="192.0" r="4.5"><title>tas-dra-attributes, FS off: -2.6%</title></circle><circle class="d-fs" cx="516.9" cy="199.0" r="4.5"><title>tas-dra-attributes, FS only: +0.4%</title></circle><circle class="d-fs" cx="486.4" cy="199.0" r="4.5"><title>tas-dra-attributes, FS only: -1.4%</title></circle><circle class="d-fs" cx="526.7" cy="199.0" r="4.5"><title>tas-dra-attributes, FS only: +1.0%</title></circle><circle class="d-rf" cx="436.3" cy="206.0" r="4.5"><title>tas-dra-attributes, FS + refill: -4.3%</title></circle><circle class="d-rf" cx="436.3" cy="206.0" r="4.5"><title>tas-dra-attributes, FS + refill: -4.3%</title></circle><text class="rowlabel" x="160" y="233.0" text-anchor="end">large-scale</text><circle class="d-off" cx="396.1" cy="222.0" r="4.5"><title>large-scale, FS off: -6.7%</title></circle><circle class="d-off" cx="462.7" cy="222.0" r="4.5"><title>large-scale, FS off: -2.8%</title></circle><circle class="d-fs" cx="488.4" cy="229.0" r="4.5"><title>large-scale, FS only: -1.3%</title></circle><circle class="d-fs" cx="531.6" cy="229.0" r="4.5"><title>large-scale, FS only: +1.3%</title></circle><circle class="d-rf" cx="438.6" cy="236.0" r="4.5"><title>large-scale, FS + refill: -4.2%</title></circle><circle class="d-rf" cx="448.5" cy="236.0" r="4.5"><title>large-scale, FS + refill: -3.6%</title></circle></svg>
+<h2>Per config</h2>
+<p>Values of each run, in round order. "Refill vs FS only" compares the means.</p>
+<h3>preemption-heavy (ours)</h3>
+<p class="lede">Timing runs: FS off 2, FS only 2, FS + refill 2</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>FS off</th><th>FS only</th><th>FS + refill</th><th>Refill vs FS only</th><th>Consistent</th></tr></thead><tbody>
+<tr><td>Scheduling cycles</td><td>1111, 935</td><td>713, 960</td><td>451, 478</td><td>-44.5%</td><td class="yes">yes</td></tr>
+<tr><td>minimalkueue CPU, s</td><td>36.6, 39.1</td><td>38.2, 37.6</td><td>39.1, 38.2</td><td>+2.0%</td><td class="no">no</td></tr>
+<tr><td>Wall time, s</td><td>212.5, 201.1</td><td>190.1, 208.1</td><td>190.0, 188.8</td><td>-4.9%</td><td class="yes">yes</td></tr>
+<tr><td>Max RSS, MB</td><td>330, 359</td><td>351, 333</td><td>343, 347</td><td>+0.9%</td><td class="no">no</td></tr>
+<tr><td>Preempted workloads</td><td>342, 299</td><td>201, 274</td><td>88, 104</td><td>-59.6%</td><td class="yes">yes</td></tr>
+<tr><td>ClusterQueue usage, %</td><td>87.4, 84.8</td><td>87.2, 83.8</td><td>86.7, 86.7</td><td>+1.4%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, filler, s</td><td>164, 161</td><td>151, 165</td><td>152, 150</td><td>-4.4%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, high, s</td><td>4, 2</td><td>2, 1</td><td>1, 1</td><td>-33.3%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, mid, s</td><td>29, 32</td><td>30, 29</td><td>27, 25</td><td>-11.9%</td><td class="yes">yes</td></tr>
+</tbody></table></div>
+<h3>baseline</h3>
+<p class="lede">Timing runs: FS off 3, FS only 3, FS + refill 3</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>FS off</th><th>FS only</th><th>FS + refill</th><th>Refill vs FS only</th><th>Consistent</th></tr></thead><tbody>
+<tr><td>Scheduling cycles</td><td>747, 734, 742</td><td>741, 721, 745</td><td>589, 603, 608</td><td>-18.4%</td><td class="yes">yes</td></tr>
+<tr><td>minimalkueue CPU, s</td><td>82.6, 83.6, 82.3</td><td>83.6, 84.6, 83.5</td><td>82.3, 82.5, 83.3</td><td>-1.4%</td><td class="yes">yes</td></tr>
+<tr><td>Wall time, s</td><td>356.7, 356.5, 352.5</td><td>352.1, 352.1, 352.8</td><td>347.0, 346.3, 346.9</td><td>-1.6%</td><td class="yes">yes</td></tr>
+<tr><td>Max RSS, MB</td><td>688, 683, 696</td><td>699, 707, 706</td><td>699, 697, 687</td><td>-1.4%</td><td class="no">no</td></tr>
+<tr><td>Preempted workloads</td><td>25, 10, 6</td><td>0, 6, 8</td><td>14, 7, 9</td><td>+114.3%</td><td class="no">no</td></tr>
+<tr><td>ClusterQueue usage, %</td><td>55.8, 55.9, 55.6</td><td>56.6, 56.2, 56.6</td><td>56.4, 55.5, 56.0</td><td>-0.9%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, large, s</td><td>26, 23, 31</td><td>15, 29, 19</td><td>18, 19, 17</td><td>-14.3%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, medium, s</td><td>83, 83, 80</td><td>78, 79, 79</td><td>80, 81, 81</td><td>+2.5%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, small, s</td><td>288, 288, 279</td><td>279, 282, 282</td><td>276, 277, 280</td><td>-1.2%</td><td class="no">no</td></tr>
+</tbody></table></div>
+<h3>afs</h3>
+<p class="lede">Timing runs: FS off 3, FS only 3, FS + refill 3</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>FS off</th><th>FS only</th><th>FS + refill</th><th>Refill vs FS only</th><th>Consistent</th></tr></thead><tbody>
+<tr><td>Scheduling cycles</td><td>731, 720, 730</td><td>714, 702, 718</td><td>581, 580, 578</td><td>-18.5%</td><td class="yes">yes</td></tr>
+<tr><td>minimalkueue CPU, s</td><td>78.5, 78.0, 75.4</td><td>76.8, 77.1, 74.8</td><td>82.2, 80.8, 82.4</td><td>+7.3%</td><td class="yes">yes</td></tr>
+<tr><td>Wall time, s</td><td>244.5, 243.9, 237.6</td><td>235.1, 238.9, 235.4</td><td>243.3, 243.8, 243.7</td><td>+3.0%</td><td class="yes">yes</td></tr>
+<tr><td>Max RSS, MB</td><td>548, 526, 524</td><td>534, 524, 542</td><td>502, 532, 526</td><td>-2.5%</td><td class="no">no</td></tr>
+<tr><td>Preempted workloads</td><td>184, 198, 130</td><td>76, 86, 70</td><td>29, 42, 26</td><td>-58.2%</td><td class="yes">yes</td></tr>
+<tr><td>ClusterQueue usage, %</td><td>60.3, 60.8, 61.0</td><td>61.6, 60.5, 61.5</td><td>59.4, 60.1, 59.7</td><td>-2.4%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, large, s</td><td>34, 35, 31</td><td>36, 34, 35</td><td>25, 25, 25</td><td>-28.6%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, medium, s</td><td>89, 92, 84</td><td>82, 85, 84</td><td>76, 75, 74</td><td>-10.4%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, small, s</td><td>194, 195, 186</td><td>186, 189, 187</td><td>193, 192, 192</td><td>+2.7%</td><td class="yes">yes</td></tr>
+</tbody></table></div>
+<h3>tas</h3>
+<p class="lede">Timing runs: FS off 2, FS only 2, FS + refill 2</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>FS off</th><th>FS only</th><th>FS + refill</th><th>Refill vs FS only</th><th>Consistent</th></tr></thead><tbody>
+<tr><td>Scheduling cycles</td><td>715, 733</td><td>721, 742</td><td>631, 598</td><td>-16.0%</td><td class="yes">yes</td></tr>
+<tr><td>minimalkueue CPU, s</td><td>106.7, 107.7</td><td>110.1, 113.3</td><td>112.5, 111.0</td><td>+0.0%</td><td class="no">no</td></tr>
+<tr><td>Wall time, s</td><td>380.7, 380.0</td><td>382.3, 381.4</td><td>376.8, 375.7</td><td>-1.5%</td><td class="yes">yes</td></tr>
+<tr><td>Max RSS, MB</td><td>745, 741</td><td>751, 737</td><td>784, 765</td><td>+4.1%</td><td class="yes">yes</td></tr>
+<tr><td>Preempted workloads</td><td>133, 138</td><td>146, 150</td><td>146, 132</td><td>-6.1%</td><td class="no">no</td></tr>
+<tr><td>ClusterQueue usage, %</td><td>62.0, 61.7</td><td>60.6, 61.8</td><td>59.8, 59.7</td><td>-2.4%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, large-balanced-rack, s</td><td>68, 66</td><td>64, 67</td><td>69, 67</td><td>+3.8%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, large-preferred-rack, s</td><td>69, 67</td><td>67, 68</td><td>71, 69</td><td>+3.7%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, large-required-rack, s</td><td>68, 69</td><td>65, 68</td><td>71, 69</td><td>+5.3%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, medium-balanced-rack, s</td><td>133, 133</td><td>135, 135</td><td>135, 134</td><td>-0.4%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, medium-preferred-rack, s</td><td>132, 133</td><td>135, 134</td><td>135, 133</td><td>-0.4%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, medium-required-rack, s</td><td>134, 133</td><td>137, 136</td><td>136, 135</td><td>-0.7%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, small-balanced-rack, s</td><td>310, 310</td><td>311, 307</td><td>312, 304</td><td>-0.3%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, small-preferred-rack, s</td><td>322, 321</td><td>323, 327</td><td>323, 323</td><td>-0.6%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, small-required-rack, s</td><td>321, 321</td><td>332, 327</td><td>323, 323</td><td>-2.0%</td><td class="yes">yes</td></tr>
+</tbody></table></div>
+<h3>tas-dra</h3>
+<p class="lede">Timing runs: FS off 2, FS only 3, FS + refill 1</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>FS off</th><th>FS only</th><th>FS + refill</th><th>Refill vs FS only</th><th>Consistent</th></tr></thead><tbody>
+<tr><td>Scheduling cycles</td><td>671, 665</td><td>697, 680, 685</td><td>541</td><td>-21.3%</td><td class="n/a">n/a</td></tr>
+<tr><td>minimalkueue CPU, s</td><td>168.5, 170.6</td><td>175.6, 178.5, 176.6</td><td>169.1</td><td>-4.4%</td><td class="n/a">n/a</td></tr>
+<tr><td>Wall time, s</td><td>381.8, 389.5</td><td>389.1, 392.3, 390.3</td><td>379.9</td><td>-2.7%</td><td class="n/a">n/a</td></tr>
+<tr><td>Max RSS, MB</td><td>828, 830</td><td>828, 835, 824</td><td>827</td><td>-0.2%</td><td class="n/a">n/a</td></tr>
+<tr><td>Preempted workloads</td><td>96, 131</td><td>104, 112, 127</td><td>73</td><td>-36.2%</td><td class="n/a">n/a</td></tr>
+<tr><td>ClusterQueue usage, %</td><td>60.2, 60.6</td><td>59.7, 59.6, 59.8</td><td>56.6</td><td>-5.2%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, large-balanced-rack, s</td><td>64, 69</td><td>69, 71, 69</td><td>77</td><td>+10.5%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, large-preferred-rack, s</td><td>65, 73</td><td>71, 73, 71</td><td>71</td><td>-0.9%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, large-required-rack, s</td><td>70, 74</td><td>71, 73, 72</td><td>77</td><td>+6.9%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, medium-balanced-rack, s</td><td>133, 141</td><td>140, 144, 141</td><td>136</td><td>-4.0%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, medium-preferred-rack, s</td><td>133, 140</td><td>140, 145, 141</td><td>135</td><td>-4.9%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, medium-required-rack, s</td><td>135, 142</td><td>141, 145, 143</td><td>136</td><td>-4.9%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, small-balanced-rack, s</td><td>303, 317</td><td>320, 314, 316</td><td>308</td><td>-2.7%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, small-preferred-rack, s</td><td>314, 329</td><td>333, 326, 329</td><td>320</td><td>-2.8%</td><td class="n/a">n/a</td></tr>
+<tr><td>p90 wait, small-required-rack, s</td><td>325, 329</td><td>333, 326, 329</td><td>320</td><td>-2.8%</td><td class="n/a">n/a</td></tr>
+</tbody></table></div>
+<h3>tas-dra-attributes</h3>
+<p class="lede">Timing runs: FS off 3, FS only 3, FS + refill 2</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>FS off</th><th>FS only</th><th>FS + refill</th><th>Refill vs FS only</th><th>Consistent</th></tr></thead><tbody>
+<tr><td>Scheduling cycles</td><td>652, 677, 677</td><td>677, 664, 676</td><td>550, 540</td><td>-18.9%</td><td class="yes">yes</td></tr>
+<tr><td>minimalkueue CPU, s</td><td>184.1, 189.6, 185.1</td><td>190.8, 187.4, 191.9</td><td>181.8, 181.8</td><td>-4.3%</td><td class="yes">yes</td></tr>
+<tr><td>Wall time, s</td><td>382.2, 388.9, 387.2</td><td>389.4, 381.2, 390.5</td><td>380.8, 384.1</td><td>-1.2%</td><td class="no">no</td></tr>
+<tr><td>Max RSS, MB</td><td>902, 866, 871</td><td>884, 869, 886</td><td>870, 863</td><td>-1.5%</td><td class="no">no</td></tr>
+<tr><td>Preempted workloads</td><td>129, 110, 100</td><td>123, 104, 149</td><td>91, 124</td><td>-14.2%</td><td class="no">no</td></tr>
+<tr><td>ClusterQueue usage, %</td><td>60.1, 60.6, 60.5</td><td>60.3, 60.9, 60.1</td><td>56.8, 55.8</td><td>-6.8%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, large-balanced-rack, s</td><td>68, 72, 68</td><td>70, 67, 71</td><td>76, 73</td><td>+7.5%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, large-preferred-rack, s</td><td>72, 72, 71</td><td>72, 69, 73</td><td>77, 78</td><td>+8.6%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, large-required-rack, s</td><td>73, 76, 70</td><td>72, 71, 73</td><td>75, 76</td><td>+4.9%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, medium-balanced-rack, s</td><td>134, 143, 140</td><td>143, 133, 145</td><td>135, 139</td><td>-2.4%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, medium-preferred-rack, s</td><td>134, 142, 140</td><td>143, 133, 144</td><td>135, 139</td><td>-2.1%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, medium-required-rack, s</td><td>136, 144, 142</td><td>144, 135, 145</td><td>136, 140</td><td>-2.4%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, small-balanced-rack, s</td><td>300, 313, 308</td><td>313, 308, 314</td><td>304, 313</td><td>-1.0%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, small-preferred-rack, s</td><td>325, 325, 321</td><td>326, 321, 327</td><td>326, 328</td><td>+0.7%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, small-required-rack, s</td><td>325, 325, 332</td><td>326, 321, 327</td><td>326, 328</td><td>+0.7%</td><td class="no">no</td></tr>
+</tbody></table></div>
+<h3>large-scale</h3>
+<p class="lede">Timing runs: FS off 2, FS only 2, FS + refill 2</p>
+<div class="scroll"><table><thead><tr><th>Metric</th><th>FS off</th><th>FS only</th><th>FS + refill</th><th>Refill vs FS only</th><th>Consistent</th></tr></thead><tbody>
+<tr><td>Scheduling cycles</td><td>301, 405</td><td>341, 229</td><td>184, 198</td><td>-33.0%</td><td class="yes">yes</td></tr>
+<tr><td>minimalkueue CPU, s</td><td>481.2, 501.4</td><td>509.2, 522.3</td><td>494.1, 497.1</td><td>-3.9%</td><td class="yes">yes</td></tr>
+<tr><td>Wall time, s</td><td>1198.9, 1214.0</td><td>1171.2, 1174.0</td><td>1119.4, 1131.7</td><td>-4.0%</td><td class="yes">yes</td></tr>
+<tr><td>Max RSS, MB</td><td>2551, 2628</td><td>2722, 2756</td><td>2888, 2790</td><td>+3.7%</td><td class="yes">yes</td></tr>
+<tr><td>Preempted workloads</td><td>958, 1685</td><td>972, 885</td><td>868, 1086</td><td>+5.2%</td><td class="no">no</td></tr>
+<tr><td>ClusterQueue usage, %</td><td>34.2, 32.1</td><td>32.7, 32.0</td><td>32.0, 32.4</td><td>-0.5%</td><td class="no">no</td></tr>
+<tr><td>p90 wait, large, s</td><td>187, 210</td><td>186, 182</td><td>143, 155</td><td>-19.0%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, medium, s</td><td>376, 416</td><td>394, 389</td><td>333, 344</td><td>-13.5%</td><td class="yes">yes</td></tr>
+<tr><td>p90 wait, small, s</td><td>878, 918</td><td>954, 950</td><td>899, 912</td><td>-4.9%</td><td class="yes">yes</td></tr>
+</tbody></table></div>
+<h2>Refill budget</h2>
+<p>From one run per config at log level 3, where every refill and every stop is logged. A cycle "used all 8" when 8 workloads joined it through refill. Refill stops are counted per admitted workload, so one cycle can log many.</p>
+<div class="scroll"><table><thead><tr><th>Config</th><th>Cycles</th><th>Cycles with a refill</th><th>Used all 8</th><th>Share of cycles with a refill</th><th>Refills</th><th>Stops: budget</th><th>Stops: no free capacity</th><th>Stops: queue empty</th></tr></thead><tbody>
+<tr><td>preemption-heavy (ours)</td><td>472</td><td>413</td><td>366</td><td>89%</td><td>3151</td><td>2698</td><td>553</td><td>125</td></tr>
+<tr><td>baseline</td><td>595</td><td>498</td><td>431</td><td>87%</td><td>3762</td><td>10217</td><td>730</td><td>293</td></tr>
+<tr><td>afs</td><td>590</td><td>469</td><td>397</td><td>85%</td><td>3495</td><td>6110</td><td>193</td><td>230</td></tr>
+<tr><td>tas</td><td>588</td><td>543</td><td>412</td><td>76%</td><td>3892</td><td>10338</td><td>726</td><td>181</td></tr>
+<tr><td>tas-dra</td><td>548</td><td>537</td><td>481</td><td>90%</td><td>4130</td><td>10842</td><td>32</td><td>73</td></tr>
+<tr><td>tas-dra-attributes</td><td>553</td><td>536</td><td>508</td><td>95%</td><td>4139</td><td>10848</td><td>34</td><td>79</td></tr>
+<tr><td>large-scale</td><td>155</td><td>63</td><td>53</td><td>84%</td><td>452</td><td>47820</td><td>58</td><td>1702</td></tr>
+</tbody></table></div>
+<h2>What these runs can't tell you</h2>
+<ul>
+<li>Two or three timing runs per mode. "Consistent" means no overlap, not statistical significance.</li>
+<li>The harness client is limited to 50 QPS with a burst of 100. Each level-3 run logs 14,321 to 108,999 client-side waits over 50 ms, and the scheduler makes some API calls inside a cycle, so cycle durations can include time spent waiting on that limit. These logs can't separate the two, so cycle durations are left out. Measuring the cost per cycle needs a rerun with higher <code>--qps</code> and <code>--burst</code>.</li>
+<li>The host is shared and has four cores. In 4 TAS-with-DRA runs the runner dropped workload events because it fell behind; those runs are left out, which leaves tas-dra with one refill timing run.</li>
+<li>Wait times come from condition timestamps, so they have 1 s resolution.</li>
+<li><code>kueue_feature_enabled{name="FairSharingRefill"}</code> reads 0 in 27 of 27 refill runs. minimalkueue calls <code>metrics.Register()</code>, which records the gates, before it sets <code>FairSharingRefill</code>. The flags passed to minimalkueue were checked in every run instead, and every level-3 refill run logs refills ({min(int(b['refills']) for b in budget.values()):,} or more) while the level-3 Fair Sharing runs log {sum(int(b['fs_only_refills']) for b in budget.values())}.</li>
+<li>The preemption-heavy config is ours and not reviewed by anyone else.</li>
+</ul>
+<h2>Method</h2>
+<ul>
+<li>Each config ran three timing rounds at log level 2, with the mode order rotated: off, FS, refill; then refill, FS, off; then FS, refill, off. large-scale ran two rounds. In preemption-heavy and tas the third round took CPU profiles and is left out of the comparison.</li>
+<li>Two more runs per config at log level 3, one with Fair Sharing only and one with refill, count refills and their stop reasons.</li>
+<li>Checked for every run: exit code 0 (74 of 74), flags passed to minimalkueue match the mode (74 of 74), and every workload was admitted (74 of 74).</li>
+<li>CPU is user plus system time of the minimalkueue process. Cycles are <code>kueue_admission_attempts_total</code> and preemptions <code>kueue_preempted_workloads_total</code> at the last metrics scrape. ClusterQueue usage is the harness summary's average usage over nominal quota. The p90 wait is taken over each class's time to admission.</li>
+<li>Left out of the comparison: CPU-profiled round (6); level-3 count run (14); runner dropped events (4).</li>
+</ul>
+<details><summary>Preemption-heavy config</summary><pre># Review-only config for kubernetes-sigs/kueue#21399 / #21055 (not part of the PR).
+# Preemption-heavy: 2 cohorts x 8 ClusterQueues. Long-running low-priority fillers
+# borrow the whole cohort, then mid and high priority workloads arrive and must
+# reclaim nominal quota within the cohort or preempt lower priority within the queue.
+# Per ClusterQueue: 400 workloads; total 6,400.
+
+cohorts:
+  - className: cohort
+    count: 2
+    queuesSets:
+    - className: cq
+      count: 8
+      nominalQuota: 10
+      borrowingLimit: 70
+      reclaimWithinCohort: Any
+      withinClusterQueue: LowerPriority
+      workloadsSets:
+      - count: 300
+        creationIntervalMs: 50
+        workloads:
+        - className: filler
+          runtimeMs: 4000
+          priority: 10
+          request: 1
+      - count: 80
+        initialDelayMs: 3000
+        creationIntervalMs: 250
+        workloads:
+        - className: mid
+          runtimeMs: 800
+          priority: 100
+          request: 3
+      - count: 20
+        initialDelayMs: 6000
+        creationIntervalMs: 1000
+        workloads:
+        - className: high
+          runtimeMs: 400
+          priority: 200
+          request: 10
+</pre></details>
+<footer>Every number on this page is computed from <a href="runs.csv">runs.csv</a>, <a href="waits.csv">waits.csv</a> and <a href="budget.csv">budget.csv</a>.</footer>
+</main>
+</body>
+</html>

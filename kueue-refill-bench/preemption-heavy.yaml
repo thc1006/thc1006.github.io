@@ -1,0 +1,40 @@
+# Review-only config for kubernetes-sigs/kueue#21399 / #21055 (not part of the PR).
+# Preemption-heavy: 2 cohorts x 8 ClusterQueues. Long-running low-priority fillers
+# borrow the whole cohort, then mid and high priority workloads arrive and must
+# reclaim nominal quota within the cohort or preempt lower priority within the queue.
+# Per ClusterQueue: 400 workloads; total 6,400.
+
+cohorts:
+  - className: cohort
+    count: 2
+    queuesSets:
+    - className: cq
+      count: 8
+      nominalQuota: 10
+      borrowingLimit: 70
+      reclaimWithinCohort: Any
+      withinClusterQueue: LowerPriority
+      workloadsSets:
+      - count: 300
+        creationIntervalMs: 50
+        workloads:
+        - className: filler
+          runtimeMs: 4000
+          priority: 10
+          request: 1
+      - count: 80
+        initialDelayMs: 3000
+        creationIntervalMs: 250
+        workloads:
+        - className: mid
+          runtimeMs: 800
+          priority: 100
+          request: 3
+      - count: 20
+        initialDelayMs: 6000
+        creationIntervalMs: 1000
+        workloads:
+        - className: high
+          runtimeMs: 400
+          priority: 200
+          request: 10

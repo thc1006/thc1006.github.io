@@ -1,0 +1,8 @@
+config,cycles,cycles_with_refill,cycles_budget_spent,refills,stop_budget_exhausted,stop_no_free_capacity,stop_queue_empty,fs_only_cycles,fs_only_refills
+preemption-heavy (ours),472,413,366,3151,2698,553,125,907,0
+baseline,595,498,431,3762,10217,730,293,719,0
+afs,590,469,397,3495,6110,193,230,736,0
+tas,588,543,412,3892,10338,726,181,721,0
+tas-dra,548,537,481,4130,10842,32,73,681,0
+tas-dra-attributes,553,536,508,4139,10848,34,79,678,0
+large-scale,155,63,53,452,47820,58,1702,289,0
