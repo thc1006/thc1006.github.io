@@ -4,23 +4,30 @@
 
 This directory contains a static report of the 18–19 December 2026 scheduler
 benchmark and its exported measurements. The report compares Fair Sharing off,
-Fair Sharing only, and Fair Sharing with refill across seven configurations.
+Fair Sharing only, and Fair Sharing with refill across seven configurations at
+the default client limit of 50 QPS. Four configurations were also run at
+1,000 QPS, with Fair Sharing only and with refill, to measure cycle duration.
 
 ## Files
 
 | File | Contents |
 | --- | --- |
-| `runs.csv` | 74 run records: metrics, inclusion flags, exclusion reasons and recorded checks |
-| `waits.csv` | 420 per-run, per-class p90 admission waits |
-| `budget.csv` | Seven configurations' refill and stop counts from level-3 logs |
+| `runs.csv` | 81 run records at 50 QPS: metrics, inclusion flags, exclusion reasons and recorded checks |
+| `waits.csv` | 471 per-run, per-class p90 admission waits at 50 QPS |
+| `budget.csv` | Seven configurations' refill and stop counts from the 50 QPS level-3 logs |
+| `runs-qps1000.csv` | 32 run records at 1,000 QPS, with cycle-duration histogram sums and counts |
+| `waits-qps1000.csv` | 144 per-run, per-class p90 admission waits at 1,000 QPS |
+| `budget-qps1000.csv` | Four configurations' refill and stop counts from the 1,000 QPS level-3 logs |
+| `afs-profile.csv` | Sampled CPU totals from one afs CPU profile per mode |
 | `preemption-heavy.yaml` | The additional workload configuration, also shown in the report |
 | `template.html` | Page structure, explanatory text and named build placeholders |
 | `styles.css` | Responsive layout, chart markers, focus styles and print rules |
 | `build.py` | Validates the exports and generates the static HTML |
 | `index.html` | Generated page served by GitHub Pages |
 
-The CSV and YAML files are the original exports. The page uses the 50 runs with
-`use=yes` for timing comparisons and retains the excluded records in the downloads.
+The CSV and YAML files are the original exports. The page uses the 55 runs at
+50 QPS and the 24 runs at 1,000 QPS with `use=yes` for timing comparisons and
+retains the excluded records in the downloads.
 The original commands, complete logs and workload histories are not included.
 The recorded setup describes the experiment; these exports alone cannot rerun it.
 
@@ -63,7 +70,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
   Their cycle totals can differ. The exports do not resolve the cause.
 - `cycles_budget_spent` is presented as cycles with eight successful refill insertions,
   following the original report's definition. The scheduler also charges the budget
-  for unsuccessful nominations, so this count need not cover every exhausted cycle.
+  for unsuccessful nominations; `stop_successor_not_nominated` counts those, and it is
+  0 in every log run here, so the count covers every cycle that spent the budget.
+- A run's mean cycle duration is `cycle_duration_sum_s / cycle_duration_count`, from
+  the last scrape of `kueue_admission_attempt_duration_seconds`. Changes compare the
+  means of those per-run values.
 
 The page contains its text, tables and SVG charts without JavaScript or external
 assets. Charts use shape and color for modes; tables provide the numeric alternative.

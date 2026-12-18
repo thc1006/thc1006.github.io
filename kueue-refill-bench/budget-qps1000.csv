@@ -1,0 +1,5 @@
+config,cycles,cycles_with_refill,cycles_budget_spent,refills,stop_budget_exhausted,stop_no_free_capacity,stop_queue_empty,stop_successor_not_nominated,fs_only_cycles,fs_only_refills
+preemption-heavy (ours),1487,728,431,4464,3023,645,112,0,2139,0
+baseline,979,620,490,4493,9462,861,309,0,1677,0
+afs,754,582,459,4138,5452,359,242,0,1187,0
+tas,853,642,483,4377,9920,947,118,0,1023,0

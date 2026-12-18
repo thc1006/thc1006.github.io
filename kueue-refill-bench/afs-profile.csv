@@ -1,0 +1,3 @@
+run,mode,sampled_cpu_s,refill_pass_s,mid_cycle_pop_s,heap_rebuild_in_mid_cycle_pop_s,heap_rebuild_total_s
+afs-P-fs,FS only,72.65,0.00,0.00,0.00,5.60
+afs-P-refill,FS + refill,78.84,3.25,2.85,2.72,7.46

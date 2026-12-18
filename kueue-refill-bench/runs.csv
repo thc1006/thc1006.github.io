@@ -23,6 +23,8 @@ baseline-R3-fs,baseline,R3,FS only,2,no,yes,,0,yes,yes,,0,0,83.5,352.8,706,745,8
 baseline-R3-refill,baseline,R3,FS + refill,2,no,yes,,0,yes,yes,,0,0,83.3,346.9,687,608,9,56.0
 afs-C-fs,afs,C,FS only,3,no,no,level-3 count run,0,yes,yes,21559,0,0,82.0,236.2,513,736,70,61.7
 afs-C-refill,afs,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,21834,0,0,88.1,244.3,502,587,42,59.3
+afs-P-fs,afs,P,FS only,2,yes,no,CPU-profiled round,0,yes,yes,,0,0,75.9,235.7,555,727,69,61.0
+afs-P-refill,afs,P,FS + refill,2,yes,no,CPU-profiled round,0,yes,yes,,0,0,82.3,241.8,541,593,19,59.8
 afs-R1-off,afs,R1,FS off,2,no,yes,,0,yes,yes,,0,0,78.5,244.5,548,731,184,60.3
 afs-R1-fs,afs,R1,FS only,2,no,yes,,0,yes,yes,,0,0,76.8,235.1,534,714,76,61.6
 afs-R1-refill,afs,R1,FS + refill,2,no,yes,,0,yes,yes,,0,0,82.2,243.3,502,581,29,59.4
@@ -54,6 +56,9 @@ tasdra-R2-refill,tas-dra,R2,FS + refill,2,no,no,runner dropped 269 events,0,yes,
 tasdra-R3-off,tas-dra,R3,FS off,2,no,yes,,0,yes,yes,,0,0,170.6,389.5,830,665,131,60.6
 tasdra-R3-fs,tas-dra,R3,FS only,2,no,yes,,0,yes,yes,,0,0,176.6,390.3,824,685,127,59.8
 tasdra-R3-refill,tas-dra,R3,FS + refill,2,no,yes,,0,yes,yes,,0,0,169.1,379.9,827,541,73,56.6
+tasdra-R4-fs,tas-dra,R4,FS only,2,no,yes,,0,yes,yes,,0,0,176.2,391.5,828,684,127,60.0
+tasdra-R4-refill,tas-dra,R4,FS + refill,2,no,yes,,0,yes,yes,,0,0,174.0,384.0,838,555,191,57.8
+tasdra-R5-refill,tas-dra,R5,FS + refill,2,no,yes,,0,yes,yes,,0,0,170.4,379.6,839,548,104,58.0
 tasdraattr-C-fs,tas-dra-attributes,C,FS only,3,no,no,level-3 count run,0,yes,yes,33181,0,0,201.3,390.3,875,678,151,59.2
 tasdraattr-C-refill,tas-dra-attributes,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,32388,0,0,192.6,381.1,875,553,130,56.3
 tasdraattr-R1-off,tas-dra-attributes,R1,FS off,2,no,yes,,0,yes,yes,,0,0,184.1,382.2,902,652,129,60.1
@@ -65,6 +70,8 @@ tasdraattr-R2-refill,tas-dra-attributes,R2,FS + refill,2,no,yes,,0,yes,yes,,0,0,
 tasdraattr-R3-off,tas-dra-attributes,R3,FS off,2,no,yes,,0,yes,yes,,0,0,185.1,387.2,871,677,100,60.5
 tasdraattr-R3-fs,tas-dra-attributes,R3,FS only,2,no,yes,,0,yes,yes,,0,0,191.9,390.5,886,676,149,60.1
 tasdraattr-R3-refill,tas-dra-attributes,R3,FS + refill,2,no,no,runner dropped 321 events,0,yes,yes,,0,321,182.0,382.5,885,540,147,55.8
+tasdraattr-R4-fs,tas-dra-attributes,R4,FS only,2,no,yes,,0,yes,yes,,0,0,188.3,389.9,892,666,104,59.9
+tasdraattr-R4-refill,tas-dra-attributes,R4,FS + refill,2,no,yes,,0,yes,yes,,0,0,182.7,382.0,883,544,145,56.7
 large-C-fs,large-scale,C,FS only,3,no,no,level-3 count run,0,yes,yes,108999,0,0,534.1,1171.9,2812,289,925,32.8
 large-C-refill,large-scale,C,FS + refill,3,no,no,level-3 count run,0,yes,yes,104769,0,0,511.4,1095.1,2810,155,391,37.3
 large-R1-off,large-scale,R1,FS off,2,no,yes,,0,yes,yes,,0,0,481.2,1198.9,2551,301,958,34.2
