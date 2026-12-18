@@ -1,0 +1,70 @@
+# FairSharingRefill benchmark report
+
+[Read the report](https://thc1006.github.io/kueue-refill-bench/).
+
+This directory contains a static report of the 18–19 December 2026 scheduler
+benchmark and its exported measurements. The report compares Fair Sharing off,
+Fair Sharing only, and Fair Sharing with refill across seven configurations.
+
+## Files
+
+| File | Contents |
+| --- | --- |
+| `runs.csv` | 74 run records: metrics, inclusion flags, exclusion reasons and recorded checks |
+| `waits.csv` | 420 per-run, per-class p90 admission waits |
+| `budget.csv` | Seven configurations' refill and stop counts from level-3 logs |
+| `preemption-heavy.yaml` | The additional workload configuration, also shown in the report |
+| `template.html` | Page structure, explanatory text and named build placeholders |
+| `styles.css` | Responsive layout, chart markers, focus styles and print rules |
+| `build.py` | Validates the exports and generates the static HTML |
+| `index.html` | Generated page served by GitHub Pages |
+
+The CSV and YAML files are the original exports. The page uses the 50 runs with
+`use=yes` for timing comparisons and retains the excluded records in the downloads.
+The original commands, complete logs and workload histories are not included.
+The recorded setup describes the experiment; these exports alone cannot rerun it.
+
+## Rebuild the page
+
+From the repository root, with Python 3.9 or later:
+
+```sh
+python3 kueue-refill-bench/build.py
+python3 kueue-refill-bench/build.py --check
+```
+
+The script uses the Python standard library. Edit `template.html` for prose and
+structure, then rebuild; edit `styles.css` for appearance. Commit the generated
+`index.html` with its source changes. `--check` validates the data and exits with
+an error if the committed HTML differs from a fresh build. It does not write files.
+
+The build checks CSV schemas, unique record keys, run-to-wait relationships,
+inclusion flags, finite numbers and refill-count bounds. Unknown configurations,
+missing modes and chart values outside the fixed axes fail the build so they can
+be reviewed before publication. Setup and method text still need editorial review
+when adding a different experiment.
+
+To preview the page locally, run this command from the repository root and open
+<http://localhost:8000/kueue-refill-bench/>:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+## Reading the calculations
+
+- A change is `100 × (mean(refill) / mean(FS only) − 1)`. Decimal arithmetic rounds
+  it to one decimal with `ROUND_HALF_UP`. A displayed `+0.0%` can be a small increase.
+- Wait comparisons use means of per-run p90s, not one percentile pooled across runs.
+- ClusterQueue usage changes are relative percentages, not percentage points.
+- “Separate” requires at least two runs in both groups and disjoint observed ranges.
+  Touching ranges count as overlap. This is a descriptive check, not a significance test.
+- `budget.csv` counts cycles from logs; `runs.csv` uses the last metric scrape.
+  Their cycle totals can differ. The exports do not resolve the cause.
+- `cycles_budget_spent` is presented as cycles with eight successful refill insertions,
+  following the original report's definition. The scheduler also charges the budget
+  for unsuccessful nominations, so this count need not cover every exhausted cycle.
+
+The page contains its text, tables and SVG charts without JavaScript or external
+assets. Charts use shape and color for modes; tables provide the numeric alternative.
+Wide data regions scroll independently on small screens.
