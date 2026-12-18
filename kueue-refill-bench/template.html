@@ -103,7 +103,7 @@
     <h3>Limits of the comparison</h3>
     <ul class="limits">
       <li><strong>Shared host and few repeats.</strong> There are one to three included runs per mode. Four TAS-with-DRA runs were excluded for dropped workload events, leaving <code>tas-dra</code> with one refill timing run.</li>
-      <li><strong>Client throttling.</strong> Level-3 exports record {{LOG_WAIT_RANGE}} client waits over 50 ms per run. A scheduling cycle can include API calls and client-side waiting. Cycle duration is omitted because these exports cannot separate that waiting from scheduling work. A higher-QPS rerun would be needed to investigate cost per cycle.</li>
+      <li><strong>Client throttling.</strong> Level-3 exports record {{LOG_WAIT_RANGE}} client waits over 50 ms per run. A scheduling cycle can include API calls and client-side waiting. Cycle duration is omitted because these exports cannot separate that waiting from scheduling work. A rerun with higher <code>--qps</code> and <code>--burst</code> values would be needed to investigate cost per cycle.</li>
       <li><strong>Timestamp resolution.</strong> Waits use condition timestamps with one-second resolution; small percentage changes should be read alongside the seconds.</li>
       <li><strong>Custom workload.</strong> The preemption-heavy configuration was written for this evaluation and was reported as not independently reviewed.</li>
     </ul>
