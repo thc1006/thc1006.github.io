@@ -69,7 +69,10 @@ tbody tr:nth-child(even) { background: var(--panel); }
 .metrics-table { min-width: 780px; }
 .metrics-table th[scope="row"] { min-width: 13rem; max-width: 18rem; }
 .metrics-table td { min-width: 7rem; }
-.overview-table { min-width: 590px; }
+.overview-table { width: auto; min-width: 0; }
+.overview-table th { overflow-wrap: normal; }
+.overview-table th[scope="row"] { min-width: 7rem; }
+.overview-table td { min-width: 0; padding-left: 32px; white-space: nowrap; overflow-wrap: normal; }
 .numeric { font-variant-numeric: tabular-nums; }
 .status { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; margin-top: 3px; }
 .run-counts { color: var(--muted); font-size: .88rem; font-weight: 400; }
@@ -119,6 +122,7 @@ pre code { font-size: 1em; overflow-wrap: normal; }
   dl.setup dd { margin-bottom: 10px; }
   summary { padding: 12px; }
   th, td { padding: 8px 10px; }
+  .overview-table td { padding-left: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

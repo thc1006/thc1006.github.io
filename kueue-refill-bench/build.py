@@ -253,9 +253,8 @@ def render_tokens(runs, waits, budgets, qps_runs, qps_waits, qps_budgets, profil
         cycles, cpu = groups(config, 'cycles'), groups(config, 'cpu_s')
         counts = {m: len(cycles[m]) for m in MODES}
         overview_row = f'<tr data-config="{escape(config, quote=True)}"><th scope="row"><a href="#config-{slug(config)}">{escape(config)}</a></th>'
-        overview_row += ''.join(cell(counts[m], attrs=' class="numeric"') for m in FS_MODES)
         overview_row += change_cell('cycles', cycles) + change_cell('cpu_s', cpu)
-        overview.append(overview_row + '</tr>')
+        overview.append(overview_row + cell(f"{counts['FS only']} / {counts['FS + refill']}", attrs=' class="numeric"') + '</tr>')
         entries = [(label, key, groups(config, key)) for label, key in METRICS]
         classes = sorted({w['class'] for w in waits if w['config'] == config})
         for cls in classes:
@@ -270,8 +269,9 @@ def render_tokens(runs, waits, budgets, qps_runs, qps_waits, qps_budgets, profil
     cycle_rows, q_wait_changes, q_tables = [], [], []
     for config in QPS_CONFIGS:
         counts = {m: len(qgroups(config, 'cycles')[m]) for m in FS_MODES}
-        row = f'<tr data-config="{escape(config, quote=True)}"><th scope="row">{escape(config)}</th>' + ''.join(cell(counts[m], attrs=' class="numeric"') for m in FS_MODES)
-        cycle_rows.append(row + ''.join(change_cell(key, qgroups(config, key)) for key in ('cycles', 'cycle_mean_ms', 'cycle_duration_sum_s', 'cpu_s')) + '</tr>')
+        row = f'<tr data-config="{escape(config, quote=True)}"><th scope="row">{escape(config)}</th>'
+        row += ''.join(change_cell(key, qgroups(config, key)) for key in ('cycles', 'cycle_mean_ms', 'cycle_duration_sum_s', 'cpu_s'))
+        cycle_rows.append(row + cell(f"{counts['FS only']} / {counts['FS + refill']}", attrs=' class="numeric"') + '</tr>')
         entries = [(label, key, qgroups(config, key)) for label, key in QPS_METRICS]
         for cls in sorted({w['class'] for w in qps_waits if w['config'] == config}):
             g = q_wait_groups(config, cls)
@@ -397,13 +397,13 @@ def render_tokens(runs, waits, budgets, qps_runs, qps_waits, qps_budgets, profil
     counts = [len(groups(c, 'cycles')[m]) for c in CONFIGS for m in MODES] + [len(qgroups(c, 'cycles')[m]) for c in QPS_CONFIGS for m in FS_MODES]
     return {
         'SUMMARY': '<p>' + cycle_summary + ' ' + afs_summary + '</p>\n<p>' + extra_summary + '</p>\n<p>' + qps_summary + '</p>',
-        'OVERVIEW_TABLE': table('overview', 'Refill versus FS only at 50 QPS: changes in timing-run means', ('Config', 'FS only (n)', 'Refill (n)', 'Cycles', 'CPU'), overview, class_name='metrics-table overview-table'),
+        'OVERVIEW_TABLE': table('overview', 'Refill versus FS only at 50 QPS: changes in timing-run means', ('Config', 'Cycles', 'CPU', 'Runs: FS / refill'), overview, class_name='metrics-table overview-table'),
         'CYCLE_CHART': chart('cycles', 'Scheduling cycles relative to the FS-only mean', (-80, 60, 20)),
         'CPU_CHART': chart('cpu_s', 'minimalkueue CPU time relative to the FS-only mean', (-20, 10, 10)),
         'CONFIG_RESULTS': '\n'.join(config_results),
         'WAIT_CHANGES': table('wait-changes', 'Wait comparisons with separate observed ranges at 50 QPS', wait_heads, wait_changes),
         'WAIT_QPS_NOTE': f'For the {len(QPS_CONFIGS)} configurations rerun at 1,000 QPS, {separate_50} of {len(pairs)} class comparisons had separate ranges at 50 QPS and {separate_1000} at 1,000 QPS (<a href="#qps1000-waits">listed below</a>).',
-        'CYCLE_TABLE': table('cycle-duration', 'Refill versus FS only at 1,000 QPS: changes in timing-run means', ('Config', 'FS only (n)', 'Refill (n)', 'Cycles', 'Mean cycle duration', 'Time in cycles', 'CPU'), cycle_rows, class_name='metrics-table overview-table'),
+        'CYCLE_TABLE': table('cycle-duration', 'Refill versus FS only at 1,000 QPS: changes in timing-run means', ('Config', 'Cycles', 'Mean cycle duration', 'Time in cycles', 'CPU', 'Runs: FS / refill'), cycle_rows, class_name='metrics-table overview-table'),
         'QPS_LOG_WAITS': q_log_waits,
         'QPS_WAIT_CHANGES': table('qps1000-wait-changes', 'Wait comparisons with separate observed ranges at 1,000 QPS', wait_heads, q_wait_changes),
         'AFS_PROFILE': afs_profile,
