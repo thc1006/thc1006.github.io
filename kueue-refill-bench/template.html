@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Kueue FairSharingRefill benchmark</title>
+  <meta name="description" content="Scheduler cycles, CPU time and admission waits with Fair Sharing and FairSharingRefill. Results, limitations and source data from seven configurations.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to results</a>
+<header class="page-header">
+  <p class="eyebrow">Scheduler benchmark · 18–19 December 2026</p>
+  <h1>Kueue FairSharingRefill benchmark</h1>
+  <p class="lede">What changes when Fair Sharing refills a running scheduling cycle? These runs compare Fair Sharing off, Fair Sharing only, and Fair Sharing with refill.</p>
+  <p class="context">Harness: <a href="https://github.com/kubernetes-sigs/kueue/pull/21399">Kueue #21399</a> · Evaluation tracked in <a href="https://github.com/kubernetes-sigs/kueue/issues/21055">#21055</a></p>
+  <nav aria-label="On this page">
+    <ul class="page-nav">
+      <li><a href="#results">Results</a></li>
+      <li><a href="#spread">Run spread</a></li>
+      <li><a href="#waits">Admission waits</a></li>
+      <li><a href="#per-config">All measurements</a></li>
+      <li><a href="#budget">Refill budget</a></li>
+      <li><a href="#method">Method &amp; limits</a></li>
+      <li><a href="#data">Source files</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <section id="results" aria-labelledby="results-heading">
+    <h2 id="results-heading">Results</h2>
+    {{SUMMARY}}
+    <p class="reading-note"><strong>Small sample:</strong> {{RUN_COUNTS}} There are one to three timing runs per mode and configuration, on a shared four-core host. <code>tas-dra</code> has only one refill timing run. These observations do not establish statistical significance or production performance.</p>
+    <p>In the comparison tables, changes compare <strong>FS + refill with FS only</strong>. FS means Fair Sharing. Refill applies under Fair Sharing; the FS-off measurements provide context.</p>
+    {{OVERVIEW_TABLE}}
+    <p id="range-note" class="table-note"><strong>Observed ranges:</strong> “Separate” means both modes have at least two runs and their ranges do not overlap or touch. “Overlap” means they do. “Too few” means a mode has fewer than two runs. These labels describe the sample, not whether a change is beneficial.</p>
+    <p class="table-note">Change columns compare arithmetic means: <code>100 × (refill mean / FS-only mean − 1)</code>. They are relative changes, including for ClusterQueue usage. Values are rounded to one decimal; <code>+0.0%</code> can represent a small increase.</p>
+    <details class="terms">
+      <summary>Configuration names</summary>
+      <p><code>afs</code> enables Admission Fair Sharing. <code>tas</code> uses Topology Aware Scheduling; <code>dra</code> adds Dynamic Resource Allocation. Six configurations come from the harness. <code>preemption-heavy</code> is the additional configuration published with this report.</p>
+    </details>
+  </section>
+
+  <section id="spread" aria-labelledby="spread-heading">
+    <h2 id="spread-heading">Spread of the timing runs</h2>
+    <p>Each marker is one run, relative to that configuration’s FS-only mean. Zero is the reference mean. Repeated values can overlap. The two charts use different horizontal scales.</p>
+    <ul class="legend" aria-label="Chart markers">
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="d-off" cx="8" cy="8" r="4.5"/></svg>FS off · circle</li>
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect class="d-fs" x="3.5" y="3.5" width="9" height="9"/></svg>FS only · square</li>
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><path class="d-rf" d="M8 2 L14 13 L2 13 Z"/></svg>FS + refill · triangle</li>
+    </ul>
+    <p class="scroll-hint">On narrow screens, scroll within a chart or table. All plotted values are also in <a href="#per-config">the measurement tables</a>.</p>
+    <figure>
+      <figcaption id="cycles-caption">Scheduling cycles</figcaption>
+      {{CYCLE_CHART}}
+    </figure>
+    <figure>
+      <figcaption id="cpu-caption">minimalkueue CPU time</figcaption>
+      {{CPU_CHART}}
+    </figure>
+  </section>
+
+  <section id="waits" aria-labelledby="waits-heading">
+    <h2 id="waits-heading">Admission waits vary by workload class</h2>
+    <p>These are the classes whose observed ranges were separate. Negative changes mean a shorter wait; positive changes mean a longer wait. The other classes, including <code>tas-dra</code> with one refill run, remain in <a href="#per-config">the full tables</a>.</p>
+    <p class="table-note">Each input is a run’s 90th percentile (p90) time to admission, with one-second timestamp resolution. The means below average those per-run p90s; they are not a pooled percentile across workloads.</p>
+    {{WAIT_CHANGES}}
+  </section>
+
+  <section id="per-config" aria-labelledby="measurements-heading">
+    <h2 id="measurements-heading">All measurements by configuration</h2>
+    <p>Each cell lists the included observations in round order. The tables include CPU time, elapsed time, memory, preemptions, queue usage and every workload class’s p90 wait.</p>
+    {{CONFIG_RESULTS}}
+  </section>
+
+  <section id="budget" aria-labelledby="budget-heading">
+    <h2 id="budget-heading">How often did a cycle reach eight refills?</h2>
+    <p>These counts come from one level-3 refill run per configuration. The <a href="https://github.com/kubernetes-sigs/kueue/blob/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc/pkg/scheduler/refill.go">default budget</a> allows eight workloads to be pulled into a cycle, including workloads that fail nomination. “Eight refills” here counts cycles with eight successful insertions.</p>
+    {{BUDGET_TABLE}}
+    <p class="table-note">Stop counts are log events after admissions; one cycle can contribute several. The export includes three stop reasons. Budget cycle totals come from logs, while <code>runs.csv</code> records the last metrics scrape. Some totals differ; the original logs and scrape histories are not included here to reconcile them.</p>
+  </section>
+
+  <section id="method" aria-labelledby="method-heading">
+    <h2 id="method-heading">Method and limits</h2>
+    <h3>Recorded setup</h3>
+    <dl class="setup">
+      <dt>Code</dt><dd>PR #21399 at <a href="https://github.com/kubernetes-sigs/kueue/commit/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc"><code>8549fc3aa</code></a>, combined locally with main at <a href="https://github.com/kubernetes-sigs/kueue/commit/71dbd206ee043505f32cd83987c363a1836dc69b"><code>71dbd206e</code></a>. One build for all runs.</dd>
+      <dt>Configurations</dt><dd>Six from <a href="https://github.com/kubernetes-sigs/kueue/tree/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc/test/performance/scheduler/configs"><code>test/performance/scheduler/configs</code></a>, plus the preemption-heavy configuration below.</dd>
+      <dt>Host</dt><dd>4 cores, 23 GB, shared with another Kubernetes control plane.</dd>
+      <dt>Client limits</dt><dd>50 queries per second (QPS), burst 100.</dd>
+      <dt>Refill budget</dt><dd>8 per cycle, shared across queues.</dd>
+    </dl>
+    <p>Three timing rounds were recorded at log level 2, with the mode order rotated: off → FS → refill; refill → FS → off; FS → refill → off. <code>large-scale</code> had two rounds. The third rounds for <code>preemption-heavy</code> and <code>tas</code> collected CPU profiles and are excluded from the comparison. Each configuration also had two level-3 count runs: FS only and FS + refill.</p>
+    <h3>What each metric measures</h3>
+    <dl class="definitions">
+      <dt>CPU time</dt><dd>User plus system time for the minimalkueue process, in seconds.</dd>
+      <dt>Cycles and preemptions</dt><dd>The last scrape of <code>kueue_admission_attempts_total</code> and <code>kueue_preempted_workloads_total</code>.</dd>
+      <dt>Max RSS</dt><dd>The exported maximum resident set size, in MB.</dd>
+      <dt>ClusterQueue usage</dt><dd>The harness summary’s average usage over nominal quota. The lower recorded usage in <code>afs</code>, <code>tas</code> and <code>tas-dra-attributes</code> has not been investigated.</dd>
+      <dt>p90 wait</dt><dd>Each workload class’s 90th percentile time to admission in a run.</dd>
+    </dl>
+    <h3>Limits of the comparison</h3>
+    <ul class="limits">
+      <li><strong>Shared host and few repeats.</strong> There are one to three included runs per mode. Four TAS-with-DRA runs were excluded for dropped workload events, leaving <code>tas-dra</code> with one refill timing run.</li>
+      <li><strong>Client throttling.</strong> Level-3 exports record {{LOG_WAIT_RANGE}} client waits over 50 ms per run. A scheduling cycle can include API calls and client-side waiting. Cycle duration is omitted because these exports cannot separate that waiting from scheduling work. A higher-QPS rerun would be needed to investigate cost per cycle.</li>
+      <li><strong>Timestamp resolution.</strong> Waits use condition timestamps with one-second resolution; small percentage changes should be read alongside the seconds.</li>
+      <li><strong>Custom workload.</strong> The preemption-heavy configuration was written for this evaluation and was reported as not independently reviewed.</li>
+    </ul>
+    <h3>Checks recorded in the exports</h3>
+    {{EXPORT_CHECKS}}
+    <p>In the measured harness code, <a href="https://github.com/kubernetes-sigs/kueue/blob/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc/test/performance/scheduler/minimalkueue/main.go"><code>metrics.Register()</code> runs before the refill gate is set</a>. Registration records a snapshot of feature gates. The zero gate metric therefore does not establish that refill was disabled.</p>
+    <p class="table-note">The CSV files contain exported check results. They do not include the original commands, complete logs or workload histories needed to repeat those checks independently. Setup details and mode order above are the recorded procedure.</p>
+    {{EXCLUSIONS}}
+    <details class="config-source">
+      <summary>Preemption-heavy configuration · 6,400 workloads</summary>
+      <p>Two cohorts with eight ClusterQueues each; 400 workloads per queue. <a href="preemption-heavy.yaml" download>Download preemption-heavy.yaml</a>.</p>
+      <pre tabindex="0" aria-label="Preemption-heavy YAML configuration"><code>{{CONFIG_YAML}}</code></pre>
+    </details>
+  </section>
+
+  <section id="data" aria-labelledby="data-heading">
+    <h2 id="data-heading">Source files</h2>
+    <p>{{INPUT_COUNTS}} The result tables and charts are generated from these exports. Excluded observations remain in the CSV files.</p>
+    <ul class="downloads">
+      <li><a href="runs.csv" download>runs.csv</a> — per-run metrics, inclusion flags and recorded checks</li>
+      <li><a href="waits.csv" download>waits.csv</a> — per-run p90 admission waits by workload class</li>
+      <li><a href="budget.csv" download>budget.csv</a> — refill and stop counts from level-3 logs</li>
+      <li><a href="preemption-heavy.yaml" download>preemption-heavy.yaml</a> — the additional workload configuration</li>
+    </ul>
+    <p><a href="https://github.com/thc1006/thc1006.github.io/tree/main/kueue-refill-bench">Report source and build instructions</a></p>
+  </section>
+</main>
+<footer class="page-footer"><p>Kueue scheduler benchmark · <a href="#main">Back to results</a></p></footer>
+</body>
+</html>
