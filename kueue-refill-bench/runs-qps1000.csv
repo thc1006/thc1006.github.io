@@ -1,0 +1,33 @@
+run,config,round,mode,log_level,use,excluded_because,exit_code,flags_match,all_admitted,client_qps,client_burst,client_waits_over_50ms,dropped_events,cycles,cycle_duration_count,cycle_duration_sum_s,cpu_s,wall_s,max_rss_mb,preempted,cq_usage_pct
+preempt-Q1-fs,preemption-heavy (ours),Q1,FS only,2,yes,,0,yes,yes,1000,2000,,0,1588,1588,54.204,43.1,217.7,229,588,73.9
+preempt-Q1-refill,preemption-heavy (ours),Q1,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,1355,1355,95.215,53.6,216.0,251,2032,86.4
+preempt-Q2-fs,preemption-heavy (ours),Q2,FS only,2,yes,,0,yes,yes,1000,2000,,0,3019,3019,115.471,67.3,193.5,268,2905,83.9
+preempt-Q2-refill,preemption-heavy (ours),Q2,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,1350,1350,89.830,53.2,210.6,252,2048,88.6
+preempt-Q3-fs,preemption-heavy (ours),Q3,FS only,2,yes,,0,yes,yes,1000,2000,,0,1764,1764,82.671,50.2,217.0,256,1858,83.3
+preempt-Q3-refill,preemption-heavy (ours),Q3,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,1549,1549,102.192,57.6,204.5,254,2251,88.4
+preempt-QC-fs,preemption-heavy (ours),QC,FS only,3,no,level-3 count run,0,yes,yes,1000,2000,0,0,2139,2139,105.063,60.1,213.5,258,2120,80.4
+preempt-QC-refill,preemption-heavy (ours),QC,FS + refill,3,no,level-3 count run,0,yes,yes,1000,2000,0,0,1487,1487,92.753,59.6,218.8,253,1856,81.7
+baseline-Q1-fs,baseline,Q1,FS only,2,yes,,0,yes,yes,1000,2000,,0,1806,1806,126.812,72.0,190.5,425,332,47.0
+baseline-Q1-refill,baseline,Q1,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,1346,1346,120.856,75.6,197.1,424,201,51.5
+baseline-Q2-fs,baseline,Q2,FS only,2,yes,,0,yes,yes,1000,2000,,0,2176,2176,103.381,75.2,205.4,427,106,41.4
+baseline-Q2-refill,baseline,Q2,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,1071,1071,134.500,69.6,178.9,429,321,54.5
+baseline-Q3-fs,baseline,Q3,FS only,2,yes,,0,yes,yes,1000,2000,,0,1484,1484,120.601,71.9,189.4,421,309,55.6
+baseline-Q3-refill,baseline,Q3,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,977,977,136.301,70.0,179.0,417,359,57.2
+baseline-QC-fs,baseline,QC,FS only,3,no,level-3 count run,0,yes,yes,1000,2000,0,0,1592,1592,128.944,75.6,188.7,433,343,50.3
+baseline-QC-refill,baseline,QC,FS + refill,3,no,level-3 count run,0,yes,yes,1000,2000,0,0,955,955,135.969,74.4,174.9,429,150,59.9
+afs-Q1-fs,afs,Q1,FS only,2,yes,,0,yes,yes,1000,2000,,0,993,993,105.854,63.7,116.7,353,482,73.1
+afs-Q1-refill,afs,Q1,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,757,757,100.620,68.3,133.2,342,232,63.3
+afs-Q2-fs,afs,Q2,FS only,2,yes,,0,yes,yes,1000,2000,,0,928,928,105.058,62.3,118.0,331,546,73.8
+afs-Q2-refill,afs,Q2,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,751,751,108.187,67.5,120.3,335,281,72.3
+afs-Q3-fs,afs,Q3,FS only,2,yes,,0,yes,yes,1000,2000,,0,1015,1015,97.913,62.3,129.0,333,401,64.7
+afs-Q3-refill,afs,Q3,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,835,836,108.918,70.1,128.1,332,509,66.0
+afs-QC-fs,afs,QC,FS only,3,no,level-3 count run,0,yes,yes,1000,2000,0,0,1121,1121,102.414,69.4,123.2,332,491,68.8
+afs-QC-refill,afs,QC,FS + refill,3,no,level-3 count run,0,yes,yes,1000,2000,0,0,754,754,108.522,70.1,120.8,339,218,72.5
+tas-Q1-fs,tas,Q1,FS only,2,yes,,0,yes,yes,1000,2000,,0,1105,1105,185.688,114.8,195.4,487,649,80.9
+tas-Q1-refill,tas,Q1,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,860,860,182.276,114.2,195.0,492,529,79.5
+tas-Q2-fs,tas,Q2,FS only,2,yes,,0,yes,yes,1000,2000,,0,1087,1087,186.727,114.7,196.3,492,565,81.0
+tas-Q2-refill,tas,Q2,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,840,840,182.582,111.6,193.7,479,441,80.0
+tas-Q3-fs,tas,Q3,FS only,2,yes,,0,yes,yes,1000,2000,,0,1121,1121,181.840,113.3,193.8,479,563,72.8
+tas-Q3-refill,tas,Q3,FS + refill,2,yes,,0,yes,yes,1000,2000,,0,892,892,182.394,112.7,192.5,492,424,79.7
+tas-QC-fs,tas,QC,FS only,3,no,level-3 count run,0,yes,yes,1000,2000,0,0,1007,1007,188.122,123.7,198.3,490,566,82.0
+tas-QC-refill,tas,QC,FS + refill,3,no,level-3 count run,0,yes,yes,1000,2000,0,0,831,831,182.443,121.1,194.8,535,426,76.8

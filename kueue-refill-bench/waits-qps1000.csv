@@ -1,0 +1,145 @@
+run,config,mode,class,use,wait_p90_s
+preempt-Q1-fs,preemption-heavy (ours),FS only,filler,yes,177
+preempt-Q1-fs,preemption-heavy (ours),FS only,high,yes,9
+preempt-Q1-fs,preemption-heavy (ours),FS only,mid,yes,43
+preempt-Q1-refill,preemption-heavy (ours),FS + refill,filler,yes,169
+preempt-Q1-refill,preemption-heavy (ours),FS + refill,high,yes,13
+preempt-Q1-refill,preemption-heavy (ours),FS + refill,mid,yes,43
+preempt-Q2-fs,preemption-heavy (ours),FS only,filler,yes,151
+preempt-Q2-fs,preemption-heavy (ours),FS only,high,yes,5
+preempt-Q2-fs,preemption-heavy (ours),FS only,mid,yes,35
+preempt-Q2-refill,preemption-heavy (ours),FS + refill,filler,yes,166
+preempt-Q2-refill,preemption-heavy (ours),FS + refill,high,yes,4
+preempt-Q2-refill,preemption-heavy (ours),FS + refill,mid,yes,35
+preempt-Q3-fs,preemption-heavy (ours),FS only,filler,yes,173
+preempt-Q3-fs,preemption-heavy (ours),FS only,high,yes,10
+preempt-Q3-fs,preemption-heavy (ours),FS only,mid,yes,41
+preempt-Q3-refill,preemption-heavy (ours),FS + refill,filler,yes,161
+preempt-Q3-refill,preemption-heavy (ours),FS + refill,high,yes,6
+preempt-Q3-refill,preemption-heavy (ours),FS + refill,mid,yes,36
+preempt-QC-fs,preemption-heavy (ours),FS only,filler,no,169
+preempt-QC-fs,preemption-heavy (ours),FS only,high,no,7
+preempt-QC-fs,preemption-heavy (ours),FS only,mid,no,41
+preempt-QC-refill,preemption-heavy (ours),FS + refill,filler,no,176
+preempt-QC-refill,preemption-heavy (ours),FS + refill,high,no,9
+preempt-QC-refill,preemption-heavy (ours),FS + refill,mid,no,46
+baseline-Q1-fs,baseline,FS only,large,yes,35
+baseline-Q1-fs,baseline,FS only,medium,yes,83
+baseline-Q1-fs,baseline,FS only,small,yes,137
+baseline-Q1-refill,baseline,FS + refill,large,yes,40
+baseline-Q1-refill,baseline,FS + refill,medium,yes,102
+baseline-Q1-refill,baseline,FS + refill,small,yes,145
+baseline-Q2-fs,baseline,FS only,large,yes,38
+baseline-Q2-fs,baseline,FS only,medium,yes,100
+baseline-Q2-fs,baseline,FS only,small,yes,154
+baseline-Q2-refill,baseline,FS + refill,large,yes,36
+baseline-Q2-refill,baseline,FS + refill,medium,yes,80
+baseline-Q2-refill,baseline,FS + refill,small,yes,124
+baseline-Q3-fs,baseline,FS only,large,yes,39
+baseline-Q3-fs,baseline,FS only,medium,yes,97
+baseline-Q3-fs,baseline,FS only,small,yes,135
+baseline-Q3-refill,baseline,FS + refill,large,yes,34
+baseline-Q3-refill,baseline,FS + refill,medium,yes,76
+baseline-Q3-refill,baseline,FS + refill,small,yes,128
+baseline-QC-fs,baseline,FS only,large,no,34
+baseline-QC-fs,baseline,FS only,medium,no,79
+baseline-QC-fs,baseline,FS only,small,no,132
+baseline-QC-refill,baseline,FS + refill,large,no,29
+baseline-QC-refill,baseline,FS + refill,medium,no,68
+baseline-QC-refill,baseline,FS + refill,small,no,118
+afs-Q1-fs,afs,FS only,large,yes,42
+afs-Q1-fs,afs,FS only,medium,yes,53
+afs-Q1-fs,afs,FS only,small,yes,80
+afs-Q1-refill,afs,FS + refill,large,yes,35
+afs-Q1-refill,afs,FS + refill,medium,yes,69
+afs-Q1-refill,afs,FS + refill,small,yes,98
+afs-Q2-fs,afs,FS only,large,yes,45
+afs-Q2-fs,afs,FS only,medium,yes,50
+afs-Q2-fs,afs,FS only,small,yes,80
+afs-Q2-refill,afs,FS + refill,large,yes,34
+afs-Q2-refill,afs,FS + refill,medium,yes,54
+afs-Q2-refill,afs,FS + refill,small,yes,83
+afs-Q3-fs,afs,FS only,large,yes,45
+afs-Q3-fs,afs,FS only,medium,yes,66
+afs-Q3-fs,afs,FS only,small,yes,92
+afs-Q3-refill,afs,FS + refill,large,yes,40
+afs-Q3-refill,afs,FS + refill,medium,yes,59
+afs-Q3-refill,afs,FS + refill,small,yes,92
+afs-QC-fs,afs,FS only,large,no,43
+afs-QC-fs,afs,FS only,medium,no,62
+afs-QC-fs,afs,FS only,small,no,89
+afs-QC-refill,afs,FS + refill,large,no,39
+afs-QC-refill,afs,FS + refill,medium,no,43
+afs-QC-refill,afs,FS + refill,small,no,83
+tas-Q1-fs,tas,FS only,large-balanced-rack,yes,75
+tas-Q1-fs,tas,FS only,large-preferred-rack,yes,77
+tas-Q1-fs,tas,FS only,large-required-rack,yes,77
+tas-Q1-fs,tas,FS only,medium-balanced-rack,yes,100
+tas-Q1-fs,tas,FS only,medium-preferred-rack,yes,101
+tas-Q1-fs,tas,FS only,medium-required-rack,yes,101
+tas-Q1-fs,tas,FS only,small-balanced-rack,yes,150
+tas-Q1-fs,tas,FS only,small-preferred-rack,yes,153
+tas-Q1-fs,tas,FS only,small-required-rack,yes,153
+tas-Q1-refill,tas,FS + refill,large-balanced-rack,yes,76
+tas-Q1-refill,tas,FS + refill,large-preferred-rack,yes,77
+tas-Q1-refill,tas,FS + refill,large-required-rack,yes,79
+tas-Q1-refill,tas,FS + refill,medium-balanced-rack,yes,98
+tas-Q1-refill,tas,FS + refill,medium-preferred-rack,yes,98
+tas-Q1-refill,tas,FS + refill,medium-required-rack,yes,98
+tas-Q1-refill,tas,FS + refill,small-balanced-rack,yes,150
+tas-Q1-refill,tas,FS + refill,small-preferred-rack,yes,154
+tas-Q1-refill,tas,FS + refill,small-required-rack,yes,154
+tas-Q2-fs,tas,FS only,large-balanced-rack,yes,71
+tas-Q2-fs,tas,FS only,large-preferred-rack,yes,77
+tas-Q2-fs,tas,FS only,large-required-rack,yes,75
+tas-Q2-fs,tas,FS only,medium-balanced-rack,yes,99
+tas-Q2-fs,tas,FS only,medium-preferred-rack,yes,99
+tas-Q2-fs,tas,FS only,medium-required-rack,yes,99
+tas-Q2-fs,tas,FS only,small-balanced-rack,yes,151
+tas-Q2-fs,tas,FS only,small-preferred-rack,yes,155
+tas-Q2-fs,tas,FS only,small-required-rack,yes,154
+tas-Q2-refill,tas,FS + refill,large-balanced-rack,yes,72
+tas-Q2-refill,tas,FS + refill,large-preferred-rack,yes,75
+tas-Q2-refill,tas,FS + refill,large-required-rack,yes,75
+tas-Q2-refill,tas,FS + refill,medium-balanced-rack,yes,94
+tas-Q2-refill,tas,FS + refill,medium-preferred-rack,yes,94
+tas-Q2-refill,tas,FS + refill,medium-required-rack,yes,94
+tas-Q2-refill,tas,FS + refill,small-balanced-rack,yes,149
+tas-Q2-refill,tas,FS + refill,small-preferred-rack,yes,153
+tas-Q2-refill,tas,FS + refill,small-required-rack,yes,153
+tas-Q3-fs,tas,FS only,large-balanced-rack,yes,75
+tas-Q3-fs,tas,FS only,large-preferred-rack,yes,78
+tas-Q3-fs,tas,FS only,large-required-rack,yes,75
+tas-Q3-fs,tas,FS only,medium-balanced-rack,yes,107
+tas-Q3-fs,tas,FS only,medium-preferred-rack,yes,107
+tas-Q3-fs,tas,FS only,medium-required-rack,yes,107
+tas-Q3-fs,tas,FS only,small-balanced-rack,yes,151
+tas-Q3-fs,tas,FS only,small-preferred-rack,yes,152
+tas-Q3-fs,tas,FS only,small-required-rack,yes,153
+tas-Q3-refill,tas,FS + refill,large-balanced-rack,yes,70
+tas-Q3-refill,tas,FS + refill,large-preferred-rack,yes,74
+tas-Q3-refill,tas,FS + refill,large-required-rack,yes,74
+tas-Q3-refill,tas,FS + refill,medium-balanced-rack,yes,96
+tas-Q3-refill,tas,FS + refill,medium-preferred-rack,yes,96
+tas-Q3-refill,tas,FS + refill,medium-required-rack,yes,96
+tas-Q3-refill,tas,FS + refill,small-balanced-rack,yes,149
+tas-Q3-refill,tas,FS + refill,small-preferred-rack,yes,152
+tas-Q3-refill,tas,FS + refill,small-required-rack,yes,152
+tas-QC-fs,tas,FS only,large-balanced-rack,no,73
+tas-QC-fs,tas,FS only,large-preferred-rack,no,78
+tas-QC-fs,tas,FS only,large-required-rack,no,78
+tas-QC-fs,tas,FS only,medium-balanced-rack,no,98
+tas-QC-fs,tas,FS only,medium-preferred-rack,no,98
+tas-QC-fs,tas,FS only,medium-required-rack,no,98
+tas-QC-fs,tas,FS only,small-balanced-rack,no,152
+tas-QC-fs,tas,FS only,small-preferred-rack,no,155
+tas-QC-fs,tas,FS only,small-required-rack,no,155
+tas-QC-refill,tas,FS + refill,large-balanced-rack,no,70
+tas-QC-refill,tas,FS + refill,large-preferred-rack,no,74
+tas-QC-refill,tas,FS + refill,large-required-rack,no,73
+tas-QC-refill,tas,FS + refill,medium-balanced-rack,no,100
+tas-QC-refill,tas,FS + refill,medium-preferred-rack,no,100
+tas-QC-refill,tas,FS + refill,medium-required-rack,no,100
+tas-QC-refill,tas,FS + refill,small-balanced-rack,no,150
+tas-QC-refill,tas,FS + refill,small-preferred-rack,no,154
+tas-QC-refill,tas,FS + refill,small-required-rack,no,154

@@ -71,6 +71,12 @@ afs-C-fs,afs,FS only,small,no,186
 afs-C-refill,afs,FS + refill,large,no,30
 afs-C-refill,afs,FS + refill,medium,no,77
 afs-C-refill,afs,FS + refill,small,no,191
+afs-P-fs,afs,FS only,large,no,33
+afs-P-fs,afs,FS only,medium,no,85
+afs-P-fs,afs,FS only,small,no,185
+afs-P-refill,afs,FS + refill,large,no,25
+afs-P-refill,afs,FS + refill,medium,no,75
+afs-P-refill,afs,FS + refill,small,no,191
 afs-R1-off,afs,FS off,large,yes,34
 afs-R1-off,afs,FS off,medium,yes,89
 afs-R1-off,afs,FS off,small,yes,194
@@ -296,6 +302,33 @@ tasdra-R3-refill,tas-dra,FS + refill,medium-required-rack,yes,136
 tasdra-R3-refill,tas-dra,FS + refill,small-balanced-rack,yes,308
 tasdra-R3-refill,tas-dra,FS + refill,small-preferred-rack,yes,320
 tasdra-R3-refill,tas-dra,FS + refill,small-required-rack,yes,320
+tasdra-R4-fs,tas-dra,FS only,large-balanced-rack,yes,69
+tasdra-R4-fs,tas-dra,FS only,large-preferred-rack,yes,72
+tasdra-R4-fs,tas-dra,FS only,large-required-rack,yes,73
+tasdra-R4-fs,tas-dra,FS only,medium-balanced-rack,yes,143
+tasdra-R4-fs,tas-dra,FS only,medium-preferred-rack,yes,142
+tasdra-R4-fs,tas-dra,FS only,medium-required-rack,yes,144
+tasdra-R4-fs,tas-dra,FS only,small-balanced-rack,yes,322
+tasdra-R4-fs,tas-dra,FS only,small-preferred-rack,yes,335
+tasdra-R4-fs,tas-dra,FS only,small-required-rack,yes,335
+tasdra-R4-refill,tas-dra,FS + refill,large-balanced-rack,yes,78
+tasdra-R4-refill,tas-dra,FS + refill,large-preferred-rack,yes,78
+tasdra-R4-refill,tas-dra,FS + refill,large-required-rack,yes,79
+tasdra-R4-refill,tas-dra,FS + refill,medium-balanced-rack,yes,139
+tasdra-R4-refill,tas-dra,FS + refill,medium-preferred-rack,yes,139
+tasdra-R4-refill,tas-dra,FS + refill,medium-required-rack,yes,141
+tasdra-R4-refill,tas-dra,FS + refill,small-balanced-rack,yes,309
+tasdra-R4-refill,tas-dra,FS + refill,small-preferred-rack,yes,320
+tasdra-R4-refill,tas-dra,FS + refill,small-required-rack,yes,320
+tasdra-R5-refill,tas-dra,FS + refill,large-balanced-rack,yes,80
+tasdra-R5-refill,tas-dra,FS + refill,large-preferred-rack,yes,75
+tasdra-R5-refill,tas-dra,FS + refill,large-required-rack,yes,78
+tasdra-R5-refill,tas-dra,FS + refill,medium-balanced-rack,yes,136
+tasdra-R5-refill,tas-dra,FS + refill,medium-preferred-rack,yes,136
+tasdra-R5-refill,tas-dra,FS + refill,medium-required-rack,yes,137
+tasdra-R5-refill,tas-dra,FS + refill,small-balanced-rack,yes,311
+tasdra-R5-refill,tas-dra,FS + refill,small-preferred-rack,yes,323
+tasdra-R5-refill,tas-dra,FS + refill,small-required-rack,yes,323
 tasdraattr-C-fs,tas-dra-attributes,FS only,large-balanced-rack,no,71
 tasdraattr-C-fs,tas-dra-attributes,FS only,large-preferred-rack,no,72
 tasdraattr-C-fs,tas-dra-attributes,FS only,large-required-rack,no,73
@@ -395,6 +428,24 @@ tasdraattr-R3-refill,tas-dra-attributes,FS + refill,medium-required-rack,no,139
 tasdraattr-R3-refill,tas-dra-attributes,FS + refill,small-balanced-rack,no,314
 tasdraattr-R3-refill,tas-dra-attributes,FS + refill,small-preferred-rack,no,327
 tasdraattr-R3-refill,tas-dra-attributes,FS + refill,small-required-rack,no,327
+tasdraattr-R4-fs,tas-dra-attributes,FS only,large-balanced-rack,yes,71
+tasdraattr-R4-fs,tas-dra-attributes,FS only,large-preferred-rack,yes,73
+tasdraattr-R4-fs,tas-dra-attributes,FS only,large-required-rack,yes,73
+tasdraattr-R4-fs,tas-dra-attributes,FS only,medium-balanced-rack,yes,142
+tasdraattr-R4-fs,tas-dra-attributes,FS only,medium-preferred-rack,yes,142
+tasdraattr-R4-fs,tas-dra-attributes,FS only,medium-required-rack,yes,144
+tasdraattr-R4-fs,tas-dra-attributes,FS only,small-balanced-rack,yes,312
+tasdraattr-R4-fs,tas-dra-attributes,FS only,small-preferred-rack,yes,325
+tasdraattr-R4-fs,tas-dra-attributes,FS only,small-required-rack,yes,325
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,large-balanced-rack,yes,79
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,large-preferred-rack,yes,74
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,large-required-rack,yes,77
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,medium-balanced-rack,yes,138
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,medium-preferred-rack,yes,138
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,medium-required-rack,yes,139
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,small-balanced-rack,yes,307
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,small-preferred-rack,yes,320
+tasdraattr-R4-refill,tas-dra-attributes,FS + refill,small-required-rack,yes,320
 large-C-fs,large-scale,FS only,large,no,184
 large-C-fs,large-scale,FS only,medium,no,394
 large-C-fs,large-scale,FS only,small,no,1010
