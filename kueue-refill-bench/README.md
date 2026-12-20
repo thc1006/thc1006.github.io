@@ -29,7 +29,7 @@ the default client limit of 50 QPS. Four configurations were also run at
 The CSV and YAML files are the original exports. The page uses the 55 runs at
 50 QPS and the 24 runs at 1,000 QPS with `use=yes` for timing comparisons and
 retains the excluded records in the downloads.
-Per-run summaries, ClusterQueue states and workload histories are in [`raw/`](raw/).
+Each run's `summary.yaml`, `minimalkueue.stats.yaml`, `cqStates.csv` (one row per ClusterQueue) and `wlStates.csv.gz` (one row per Workload) are in [`raw/`](raw/).
 The original commands, complete logs and metrics scrape archives are not included.
 The recorded setup describes the experiment; these files alone cannot rerun it.
 

@@ -127,7 +127,7 @@
     <h3>Checks recorded in the exports</h3>
     {{EXPORT_CHECKS}}
     <p>In the measured harness code, <a href="https://github.com/kubernetes-sigs/kueue/blob/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc/test/performance/scheduler/minimalkueue/main.go"><code>metrics.Register()</code> runs before the refill gate is set</a>. Registration records a snapshot of feature gates. The zero gate metric therefore does not establish that refill was disabled. Commit <a href="https://github.com/kubernetes-sigs/kueue/pull/21399/commits/31305a3ae571296642b78c75d624e3531cefda9b"><code>31305a3ae</code></a> of #21399 moves the registration after the gates are set.</p>
-    <p class="table-note">The CSV files contain exported check results, and <a href="https://github.com/thc1006/thc1006.github.io/tree/main/kueue-refill-bench/raw">raw/</a> has each run’s summary, ClusterQueue states and workload history. The original commands, complete logs and metrics scrape archives are not included, so these files cannot repeat every check. Setup details and mode order above are the recorded procedure.</p>
+    <p class="table-note">The CSV files contain exported check results, and <a href="https://github.com/thc1006/thc1006.github.io/tree/main/kueue-refill-bench/raw">raw/</a> has each run’s <code>summary.yaml</code>, <code>minimalkueue.stats.yaml</code>, <code>cqStates.csv</code> (one row per ClusterQueue) and <code>wlStates.csv.gz</code> (one row per Workload). The original commands, complete logs and metrics scrape archives are not included, so these files cannot repeat every check. Setup details and mode order above are the recorded procedure.</p>
     {{EXCLUSIONS}}
     <details class="config-source">
       <summary>Preemption-heavy configuration · 6,400 workloads</summary>
@@ -140,7 +140,7 @@
     <h2 id="data-heading">Source files</h2>
     <p>{{INPUT_COUNTS}} The result tables and charts are generated from these exports. Excluded observations remain in the CSV files.</p>
     <ul class="downloads">
-      <li><a href="https://github.com/thc1006/thc1006.github.io/tree/main/kueue-refill-bench/raw">raw/</a>: per-run summaries, ClusterQueue states and workload histories for all 113 runs</li>
+      <li><a href="https://github.com/thc1006/thc1006.github.io/tree/main/kueue-refill-bench/raw">raw/</a>: <code>summary.yaml</code>, <code>minimalkueue.stats.yaml</code>, <code>cqStates.csv</code> and <code>wlStates.csv.gz</code> for all 113 runs</li>
       <li><a href="runs.csv" download>runs.csv</a>: per-run metrics at 50 QPS, inclusion flags and recorded checks</li>
       <li><a href="waits.csv" download>waits.csv</a>: per-run p90 admission waits by workload class at 50 QPS</li>
       <li><a href="budget.csv" download>budget.csv</a>: refill and stop counts from the 50 QPS level-3 logs</li>
