@@ -20,6 +20,7 @@ the default client limit of 50 QPS. Four configurations were also run at
 | `budget-qps1000.csv` | Four configurations' refill and stop counts from the 1,000 QPS level-3 logs |
 | `afs-profile.csv` | Sampled CPU totals from one afs CPU profile per mode |
 | `preemption-heavy.yaml` | The additional workload configuration, also shown in the report |
+| `raw/` | One folder per run: `summary.yaml`, `cqStates.csv`, `wlStates.csv.gz` and minimalkueue's process statistics |
 | `template.html` | Page structure, explanatory text and named build placeholders |
 | `styles.css` | Responsive layout, chart markers, focus styles and print rules |
 | `build.py` | Validates the exports and generates the static HTML |
@@ -28,8 +29,9 @@ the default client limit of 50 QPS. Four configurations were also run at
 The CSV and YAML files are the original exports. The page uses the 55 runs at
 50 QPS and the 24 runs at 1,000 QPS with `use=yes` for timing comparisons and
 retains the excluded records in the downloads.
-The original commands, complete logs and workload histories are not included.
-The recorded setup describes the experiment; these exports alone cannot rerun it.
+Per-run summaries, ClusterQueue states and workload histories are in [`raw/`](raw/).
+The original commands, complete logs and metrics scrape archives are not included.
+The recorded setup describes the experiment; these files alone cannot rerun it.
 
 ## Rebuild the page
 
@@ -67,7 +69,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - “Separate” requires at least two runs in both groups and disjoint observed ranges.
   Touching ranges count as overlap. This is a descriptive check, not a significance test.
 - `budget.csv` counts cycles from logs; `runs.csv` uses the last metric scrape.
-  Their cycle totals can differ. The exports do not resolve the cause.
+  The runner takes no scrape when a run ends, so the last scrape misses the final
+  cycles: 0 to 13 in the 50 QPS level-3 runs and 0 to 85 in the 1,000 QPS ones.
 - `cycles_budget_spent` is presented as cycles with eight successful refill insertions,
   following the original report's definition. The scheduler also charges the budget
   for unsuccessful nominations; `stop_successor_not_nominated` counts those, and it is

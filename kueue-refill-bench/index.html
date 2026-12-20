@@ -540,7 +540,7 @@
 </tbody></table>
 </div>
 </details>
-    <p class="table-note">Stop counts are log events after admissions; one cycle can contribute several. No other stop reason appears in these logs. Budget cycle totals come from logs, while <code>runs.csv</code> records the last metrics scrape. Some totals differ; the original logs and scrape histories are not included here to reconcile them.</p>
+    <p class="table-note">Stop counts are log events after admissions; one cycle can contribute several. No other stop reason appears in these logs. Budget cycle totals come from logs, while <code>runs.csv</code> records the last metrics scrape. The runner takes no scrape when a run ends, so the last scrape came 0.1 to 5.0 s before the last ClusterQueue event in every run. It missed 0 to 13 of the cycles that these logs count, and 0 to 85 in the 1,000 QPS logs.</p>
   </section>
 
   <section id="method" aria-labelledby="method-heading">
@@ -550,7 +550,7 @@
       <dt>Code</dt><dd>PR #21399 at <a href="https://github.com/kubernetes-sigs/kueue/commit/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc"><code>8549fc3aa</code></a>, combined locally with main at <a href="https://github.com/kubernetes-sigs/kueue/commit/71dbd206ee043505f32cd83987c363a1836dc69b"><code>71dbd206e</code></a>. One build for all runs.</dd>
       <dt>Configurations</dt><dd>Six from <a href="https://github.com/kubernetes-sigs/kueue/tree/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc/test/performance/scheduler/configs"><code>test/performance/scheduler/configs</code></a>, plus the preemption-heavy configuration below.</dd>
       <dt>Host</dt><dd>4 cores, 23 GB, shared with another Kubernetes control plane.</dd>
-      <dt>Client limits</dt><dd>minimalkueue used 50 queries per second (QPS), burst 100, the default when the runner sets no limit, and 1,000 QPS, burst 2,000 in the cycle-duration runs. The runner’s own clients used 1,000 QPS, burst 2,000 in every run, so workloads were created at the same pace in both sets.</dd>
+      <dt>Client limits</dt><dd>minimalkueue used 50 queries per second (QPS), burst 100, the default when the runner sets no limit, and 1,000 QPS, burst 2,000 in the cycle-duration runs. The runner’s own clients used 1,000 QPS, burst 2,000 in every run.</dd>
       <dt>Refill budget</dt><dd>8 per cycle, shared across queues.</dd>
     </dl>
     <p>Three timing rounds were recorded at log level 2, with the mode order rotated: off → FS → refill; refill → FS → off; FS → refill → off. <code>large-scale</code> had two rounds. The third rounds for <code>preemption-heavy</code> and <code>tas</code> collected CPU profiles and are excluded from the comparison. Each configuration also had two level-3 count runs: FS only and FS + refill.</p>
@@ -574,7 +574,7 @@
     <h3>Checks recorded in the exports</h3>
     <p>The 50 QPS exports report exit code 0 for 81 of 81 runs, matching mode flags for 81, and all workloads admitted for 81.</p><p>The <code>kueue_feature_enabled{name="FairSharingRefill"}</code> metric is 0 in 31 of 31 refill records. Each level-3 refill run recorded at least 452 refills; the 11 FS-only log runs recorded 0 in total.</p><p>The 1,000 QPS exports report exit code 0 for 32 of 32 runs, matching mode flags for 32, all workloads admitted for 32 and 0 dropped workload events. Each of their logs records the client limit of 1,000 QPS, burst 2,000.</p>
     <p>In the measured harness code, <a href="https://github.com/kubernetes-sigs/kueue/blob/8549fc3aa422af8dda7554c62aa3b41a0f43dbcc/test/performance/scheduler/minimalkueue/main.go"><code>metrics.Register()</code> runs before the refill gate is set</a>. Registration records a snapshot of feature gates. The zero gate metric therefore does not establish that refill was disabled. Commit <a href="https://github.com/kubernetes-sigs/kueue/pull/21399/commits/31305a3ae571296642b78c75d624e3531cefda9b"><code>31305a3ae</code></a> of #21399 moves the registration after the gates are set.</p>
-    <p class="table-note">The CSV files contain exported check results. They do not include the original commands, complete logs or workload histories needed to repeat those checks independently. Setup details and mode order above are the recorded procedure.</p>
+    <p class="table-note">The CSV files contain exported check results, and <a href="https://github.com/thc1006/thc1006.github.io/tree/main/kueue-refill-bench/raw">raw/</a> has each run’s summary, ClusterQueue states and workload history. The original commands, complete logs and metrics scrape archives are not included, so these files cannot repeat every check. Setup details and mode order above are the recorded procedure.</p>
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="exclusions-caption">
 <table class="compact-table"><caption id="exclusions-caption">Runs excluded from timing comparisons at 50 QPS</caption>
 <thead><tr><th scope="col">Reason</th><th scope="col">Runs</th></tr></thead>
@@ -647,6 +647,7 @@ cohorts:
     <h2 id="data-heading">Source files</h2>
     <p>113 run records, 615 per-class wait records, 11 budget records and 2 profile summaries. The result tables and charts are generated from these exports. Excluded observations remain in the CSV files.</p>
     <ul class="downloads">
+      <li><a href="https://github.com/thc1006/thc1006.github.io/tree/main/kueue-refill-bench/raw">raw/</a>: per-run summaries, ClusterQueue states and workload histories for all 113 runs</li>
       <li><a href="runs.csv" download>runs.csv</a>: per-run metrics at 50 QPS, inclusion flags and recorded checks</li>
       <li><a href="waits.csv" download>waits.csv</a>: per-run p90 admission waits by workload class at 50 QPS</li>
       <li><a href="budget.csv" download>budget.csv</a>: refill and stop counts from the 50 QPS level-3 logs</li>
